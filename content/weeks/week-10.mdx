@@ -1,0 +1,270 @@
+---
+week: 10
+title: "Artificial Intelligence: Programs That Learn"
+description: "A light week, in eight short capsules. What AI is, how a program learns from examples, how we test it, what a neural network and a language model really do, and how to use AI tools well. Small programs, real-life examples, no maths."
+module: m4
+status: ready
+lab: lab-08
+reading: "Optional, after the midterm: CS50 AI lecture and notes"
+notebook:
+  file: "labs/templates/lab08/lab08.ipynb"
+  title: "Lab 8 · Explore: see the customers, then let a library do it"
+cs50:
+  week: "ai"
+  title: "Artificial Intelligence (optional this week: watch it after the midterm)"
+  video: "https://youtu.be/-9bo8HlSxwQ"
+  notes: "https://cs50.harvard.edu/x/2026/notes/ai/"
+  slides: "https://cdn.cs50.net/2025/fall/lectures/ai/ai.pdf"
+prep:
+  - "Nothing to watch before class this week. Use the time for the midterm: Wednesday, November 25, 12:00–13:00, rooms A304–A305, weeks 1–7. See the <a href=\"/guides/midterm\">midterm page</a>."
+  - "On your phone, type “I am going to” in a message and tap the middle suggestion ten times. Bring the sentence. We will explain it."
+objectives:
+  - "Say in one sentence what makes a program “AI”: it learns its rules from examples."
+  - "Explain learning and predicting with a real-life example."
+  - "Classify a new example with nearest neighbor."
+  - "Explain why a model is tested on examples it has not seen, and what accuracy means."
+  - "Describe a neural network as many small weighted decisions."
+  - "Explain that a language model predicts the next word, and why it can be confidently wrong."
+  - "Use AI tools well: ask clearly, check the answer, say what you used."
+wow:
+  title: "ChatGPT does one thing: it guesses the next word. Then it does it again."
+  text: "Your phone keyboard suggests the next word from the last one. A large language model does the same job with a far better guesser, trained on a large part of the Internet. It has no list of facts. It writes what is likely to come next. That is why it can explain pointers beautifully and, in the same answer, invent a book that does not exist."
+industry:
+  - { "t": "You used AI ten times before breakfast", "d": "Face unlock, the spam folder, the arrival time in Maps, the next video, the photo that came out sharp. Each is a program that learned from examples." }
+  - { "t": "Learning from examples runs the shops", "d": "Trendyol, Amazon and Netflix suggest things by finding customers similar to you. It is the nearest-neighbor idea of this page, with millions of examples." }
+  - { "t": "Testing is the job", "d": "Before a hospital uses a model that reads X-rays, it is tested on thousands of images it has never seen. Companies hire engineers only to measure how often a model is wrong." }
+  - { "t": "A wrong answer can cost money", "d": "Air Canada had to pay a customer after its chatbot invented a refund rule. The court said the company is responsible for what its AI says." }
+resources:
+  - { "title": "Midterm page", "url": "/guides/midterm", "note": "Wednesday, November 25, 12:00–13:00. Weeks 1–7. This week's topic is not on it." }
+  - { "title": "But what is a neural network? (3Blue1Brown)", "url": "https://www.youtube.com/watch?v=aircAruvnKk", "note": "19 minutes, beautiful pictures. For after the midterm." }
+  - { "title": "Teachable Machine (Google)", "url": "https://teachablemachine.withgoogle.com/", "note": "Train a model with your webcam in two minutes. No code." }
+  - { "title": "CS50x 2026 · AI lecture notes", "url": "https://cs50.harvard.edu/x/2026/notes/ai/", "note": "Optional this week." }
+tags: ["artificial intelligence", "machine learning", "examples", "nearest neighbor", "training and testing", "accuracy", "neural network", "language model", "hallucination"]
+---
+
+## This week is light, on purpose
+
+Your midterm is on Wednesday. So this page is short: **eight capsules**, each with one idea, one example from real life and one small program. No maths. Nothing from this page is on the midterm.
+
+Read one capsule, run its program, read the last line. Then the next one.
+
+> [!note] How to read a capsule
+> **The idea** says it in plain words. **In real life** shows where you have already met it. **The program** is small enough to read in one minute, and its **Open in Colab** button runs it in your browser. **In one sentence** is what to remember.
+
+## Capsule 1 · What is AI?
+
+**The idea.** Until now, *you* wrote the rules. `if height < 1: ask again`. The computer only followed them.
+
+An AI program is different in one way: **it finds the rules itself, from examples.** You show it many examples with the right answers. It finds a pattern. Then it answers for new cases.
+
+That is all. Not a robot, not a brain. A program that learns from examples.
+
+**In real life.** You did not learn what a cat is from a definition. Someone pointed and said "cat" a few hundred times. Your phone learned your face the same way: from pictures of you, not from rules about noses.
+
+| You have used it | The examples it learned from |
+|---|---|
+| Spam folder | millions of emails that people marked as spam |
+| Face unlock | pictures of your face |
+| Arrival time in Maps | millions of earlier trips |
+| "You may also like" | what similar people bought |
+
+**In one sentence.** AI is a program that learns its rules from examples, where we used to write the rules by hand.
+
+## Capsule 2 · Rules by hand, rules from examples
+
+**The idea.** Let us build a spam filter twice. First the old way, then the new way.
+
+**The old way.** A person writes the rules.
+
+<CodeFiles dir="week-10" files={["rules.py"]} />
+
+<Terminal lines={['python rules.py']} out={`'Win a FREE prize now'         → spam
+'Lab 8 is due on Friday'       → ok
+'Are you free for lunch?'      → spam
+'Cheap watches, click here'    → ok`} />
+
+Two mistakes. A friend's lunch invitation is called spam, because of the word "free". And a real advertisement gets through, because nobody wrote a rule for "cheap". You can add more rules. You will never finish.
+
+**The new way.** We give the program six examples with labels. It counts which words appear in spam and which appear in normal messages. Those counts are the rules, and the program made them.
+
+<CodeFiles dir="week-10" files={["learn.py"]} />
+
+<Terminal lines={['python learn.py']} out={`'Win a FREE prize now'         → spam
+'Lab 8 is due on Friday'       → ok
+'Are you free for lunch?'      → ok
+'Cheap watches, click here'    → spam`} />
+
+All four are right. Look at the program: there is no `if "free"` anywhere. It saw "free" once in spam and once in a normal message, so it learned that "free" alone proves nothing.
+
+The program has two parts, and every AI program has the same two:
+
+1. **Learning** (also called *training*): look at the examples, store what you found.
+2. **Predicting**: use what you stored to answer for something new.
+
+**In real life.** Gmail's filter works like this, with billions of examples. Every time you press "Report spam", you give it one more.
+
+**In one sentence.** Do not write the rules; give examples and let the program count.
+
+## Capsule 3 · Predicting a number
+
+**The idea.** Sometimes the answer is a number, not a label. How long will the trip take? What will this flat cost? The program looks at examples and finds the **line** that fits them best. Then it reads the answer from the line.
+
+**In real life.** Seven students told us how many hours they studied and what score they got. A new student studied 6 hours. What score do we expect?
+
+<CodeFiles dir="week-10" files={["line.py"]} />
+
+<Terminal lines={['python line.py']} out={`Each extra hour is worth about 8.0 points. With 0 hours: about 28.
+Prediction for 6 hours: 76 points`} />
+
+![Seven blue dots rising from lower left to upper right, an orange line through them, and a red star on the line at 6 hours and 76 points](/img/week-10/line.png)
+
+The blue dots are the examples. The orange line is what the program learned. The red star is its answer for a student it has never seen.
+
+Nobody told the program "one hour is worth 8 points". It found that number from the dots. That number is what the program **learned**.
+
+> [!warning] A prediction is not a promise
+> The line says 76. The real student may get 60 or 90. Sleep, luck and the questions also matter, and the program knows nothing about them. A prediction is the best guess from the examples, no more.
+
+**In one sentence.** To predict a number, the program draws the best line through the examples and reads the answer from it.
+
+## Capsule 4 · Predicting a label: ask the nearest neighbor
+
+**The idea.** Sometimes the answer is a label: apple or orange, spam or ok, size S, M or L. One simple way: **find the most similar example you already know, and copy its label.** This is called *nearest neighbor*.
+
+**In real life.** A new student joins the class. To guess their favourite music, look at the classmate most similar to them. Online shops do exactly this: "people like you bought…".
+
+Here each fruit has two measurements: weight, and how bumpy the skin is.
+
+![Four red dots at the bottom (apples, smooth), four orange dots at the top (oranges, bumpy), and a black star near the orange dots](/img/week-10/fruitmap.png)
+
+Apples are at the bottom (smooth). Oranges are at the top (bumpy). The star is a new fruit: 165 grams, bumpiness 8. Its nearest dots are orange. So we say: orange.
+
+<CodeFiles dir="week-10" files={["fruit.py", "fruitmap.py"]} />
+
+<Terminal lines={['python fruit.py']} out={`apple
+orange
+orange`} />
+
+The function `distance` says how different two fruits are. The function `classify` walks through all the examples and keeps the nearest one. It is the "find the smallest" loop from week 5.
+
+There is no learning step here at all. The examples *are* the knowledge.
+
+**In one sentence.** To predict a label, find the most similar example and copy its label.
+
+## Capsule 5 · Does it really work? Test it like an exam
+
+**The idea.** How do we know a model is good? We **test** it on examples it has **never seen**, where we know the right answers. The share of right answers is its **accuracy**.
+
+**In real life.** You are living this capsule this week. You study with old exams (*training*). On Wednesday you get new questions (*testing*). If the midterm had the same questions as the old exams, a student who memorized the answers would get 100 and would have learned nothing. So the exam must be new. For a model it is the same.
+
+<CodeFiles dir="week-10" files={["exam.py"]} />
+
+<Terminal lines={['python exam.py']} out={`145 g, bumpiness 2: guessed apple  answer apple  ✓
+175 g, bumpiness 3: guessed apple  answer apple  ✓
+150 g, bumpiness 9: guessed orange answer orange ✓
+185 g, bumpiness 7: guessed orange answer orange ✓
+165 g, bumpiness 5: guessed orange answer apple  ✗
+Accuracy: 4/5 = 80%`} />
+
+Four right, one wrong: 80%. The wrong one is an apple with rough skin, between the two groups. Models make mistakes on unusual cases, like people.
+
+> [!warning] Ask "tested on what?"
+> "Our AI is 99% accurate" means nothing until you know the test. A face-unlock system tested only on young men will fail more often for everyone else. This has happened in real products. A model is only as good as its examples, and only as honest as its test.
+
+**In one sentence.** Train on some examples, test on different ones, and report the accuracy.
+
+## Capsule 6 · A neural network: many small decisions
+
+**The idea.** A **neuron** is a very small decision maker. It takes some inputs, multiplies each by a number that says how much it matters (a **weight**), adds everything up, and says yes if the total is big enough.
+
+**In real life.** Should you go to the picnic? Sun is a strong reason to go. Friends going is a good reason. Homework due tomorrow is a strong reason to stay.
+
+<CodeFiles dir="week-10" files={["neuron.py"]} />
+
+<Terminal lines={['python neuron.py']} out={`True
+True
+False
+False`} />
+
+The numbers 3, 2 and −4 are the weights. Change −4 to −1 and this person goes to the picnic even with homework. **Different weights, different behaviour.**
+
+Now the two big ideas:
+
+- A **neural network** is thousands or millions of these neurons, in layers. The answers of one layer are the inputs of the next.
+- **Training** means: show an example, compare the network's answer with the right answer, and change the weights a little so the answer gets better. Repeat millions of times. Nobody types the weights. They are *learned*.
+
+That is how your phone recognizes your face. The first layers notice edges, the next ones notice eyes and noses, the last one says "this is the owner".
+
+**In one sentence.** A neural network is many tiny weighted decisions, and training is finding good weights from examples.
+
+## Capsule 7 · A language model: guess the next word
+
+**The idea.** ChatGPT, Claude and Gemini are **large language models**. They do one job: given some text, **guess the next word**. Then they add that word and guess again. And again.
+
+**In real life.** Your phone keyboard. Type "I am going to" and it suggests "the", "be", "go". Tap the middle suggestion ten times and you get a sentence that sounds like you and means nothing.
+
+We can build a tiny one with a dict, the hash table from week 8. Read a text. For each word, count which words come after it.
+
+<CodeFiles dir="week-10" files={["nextword.py"]} />
+
+<Terminal lines={['python nextword.py']} out={`{'sat': 2, 'ate': 1}
+{'on': 3}
+dog sat on the cat`} />
+
+After "cat" the text had "sat" twice and "ate" once. So after "cat", the best guess is "sat".
+
+Now look at the last line. The program wrote **"dog sat on the cat"**. Good grammar. Sounds sure. And that sentence is **not in the text**. No dog sat on any cat. The program does not know what is true. It only knows which word usually comes next.
+
+This is the most important fact about language models. When one invents a fact, a book or a law, we call it a **hallucination**. It is not a bug that happens sometimes. It is how the machine works: it writes what is *likely*, not what is *true*. Often those are the same. Sometimes they are not, and the text sounds just as confident.
+
+What is different in a real model?
+
+| Our program | ChatGPT, Claude, Gemini |
+|---|---|
+| read 5 sentences | read a large part of the Internet |
+| looks at 1 previous word | looks at thousands of previous words |
+| a dict of counts | a neural network with billions of weights |
+
+Same job. Much better guesser.
+
+**In one sentence.** A language model writes the likely next word, again and again; likely is not the same as true.
+
+## Capsule 8 · Using AI well
+
+**The idea.** AI tools are now part of every programmer's day. Use them. But use them like a clever classmate who is sometimes wrong and never says "I am not sure".
+
+**Three habits.**
+
+1. **Ask clearly.** Say what you have, what you want and what went wrong.
+   - Weak: *"my code doesn't work"*
+   - Strong: *"This Python function should return the largest number in a list. For `[3, 9, 2]` it returns 2. Here is the code. Where is the mistake?"*
+2. **Check the answer.** Run the code. Test it. If you cannot explain a line, you do not understand it yet; ask "explain line 4".
+3. **Say what you used.** In your project README, under *Tools and sources*, write which AI you used and for what. That is honesty, and it is part of your grade.
+
+**Two rules.**
+
+- **Never paste secrets.** No passwords, no API keys, no personal data of other people.
+- **Learn first, then ask.** If the AI writes your lab, you get the points and lose the skill. On Wednesday there is no AI in the exam room. In a job interview there is none either.
+
+**In real life.** A good use: *"Explain this error message to me like I am a beginner."* A bad use: *"Write my lab."* The first makes you faster. The second makes you replaceable.
+
+**In one sentence.** Ask clearly, check everything, say what you used.
+
+## All eight, in one table
+
+| Capsule | Remember |
+|---|---|
+| 1 · What is AI? | A program that learns rules from examples |
+| 2 · Rules or examples | Learning, then predicting |
+| 3 · A number | Draw the best line, read the answer |
+| 4 · A label | Copy the label of the nearest example |
+| 5 · Testing | New examples, known answers, accuracy |
+| 6 · Neural network | Many weighted decisions; training finds the weights |
+| 7 · Language model | Guesses the next word; likely is not true |
+| 8 · Using AI | Ask clearly, check, be honest |
+
+## This week's lab is a taste
+
+[Lab 8: Teach a Machine](/labs/lab-08) takes about 30 minutes. Three small programs: an autocomplete like your phone's (capsule 7), a T-shirt size suggester like an online shop's (capsule 4), and a test of how often it is right (capsule 5). No libraries, about 25 lines in total. Do it after the midterm if you prefer; it is due on Friday.
+
+Good luck on Wednesday.

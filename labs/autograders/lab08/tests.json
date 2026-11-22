@@ -1,0 +1,5 @@
+[
+  { "name": "Part A · autocomplete.py", "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_a_autocomplete.py", "timeout": 120, "points": 3 },
+  { "name": "Part B · size.py",         "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_b_size.py",         "timeout": 120, "points": 4 },
+  { "name": "Part C · evaluate.py",     "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_c_evaluate.py",     "timeout": 120, "points": 3 }
+]

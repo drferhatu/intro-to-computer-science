@@ -1,0 +1,172 @@
+---
+lab: 8
+week: 10
+title: "Teach a Machine"
+description: "A short lab for the midterm week, about 30 minutes. Three small programs: an autocomplete like your phone's, a T-shirt size suggester like an online shop's, and a test that measures how often it is right. No libraries, about 25 lines of code."
+assignment: lab08
+status: open
+acceptUrl: "https://classroom50.org/FiratUniversity-IJDP-SoftEng/introduction-to-computer-science/assignments/lab08/accept"
+due: "2026-11-27 23:59"
+duration: "30 min"
+points: 10
+language: "Python"
+files: ["autocomplete.py", "size.py", "evaluate.py"]
+topics: ["next-word prediction", "nearest neighbor", "accuracy", "dict", "modules"]
+notebook: { file: "labs/templates/lab08/lab08.ipynb", title: "Lab 8 · Explore: see the customers, then let a library do it" }
+---
+
+## Goal
+
+A small lab, because your midterm is this week. You write three short programs. Each one is a capsule from the [week 10 page](/weeks/week-10), and each one is something you use every day:
+
+| Part | You build | Like | Capsule |
+|---|---|---|---|
+| A | an autocomplete | your phone keyboard | 7 |
+| B | a size suggester | an online clothes shop | 4 |
+| C | a test of the suggester | an exam for a model | 5 |
+
+About 25 lines of code in total. No libraries.
+
+> [!note] You can start without the instructor
+> The lecture programs `nextword.py`, `fruit.py` and `exam.py` do almost the same things. Open them next to your files. Do the lab after the midterm if you like: it is due on Friday.
+
+## Steps
+
+<Step n={1} title="Accept Lab 8 and open it" time="3 min" id="accept">
+
+**Accept lab lab08** at the top of this page → **Accept assignment** → **Open repository** → **Code** → **Codespaces** → **Create codespace on main**. When the terminal shows `$`:
+
+<Terminal cmd="python3 check.py" out={`:( autocomplete.py: 'we' continues as 'we talk about the lab .'
+    got 'we'
+:( autocomplete.py picks the most frequent follower ('then' → 'then i drink tea and i') and lowercases the input
+    got 'then'
+:( autocomplete.py stops when a word has no follower: 'until' → 'until tomorrow', 'zebra' → 'zebra'
+    got 'until'
+:( size.py: distance(170, 65, 180, 70) is 15, and the order of the two people does not matter
+    got 0
+:( size.py: 160 cm 52 kg → S, 171 cm 67 kg → M, 186 cm 92 kg → L
+    160/52: got '?'
+:( size.py: 166 cm 61 kg → M (nearest customer is 168/63); on a tie (176/77) the first customer in the file wins → M
+    166/61: got '?'
+:( size.py prompts 'Height (cm): ' and 'Weight (kg): ' and prints 'Size: S'
+    got 'Height (cm): Weight (kg): Size: ?\\n'
+:( evaluate.py prints 'Correct: 9/10' for test.csv
+    got ''
+:( evaluate.py prints 'Accuracy: 90%' as its second line, and nothing else
+    expected two lines, got []
+
+0/9 checks passed`} />
+
+| File | What it is |
+|---|---|
+| `autocomplete.py`, `size.py`, `evaluate.py` | Parts A–C. The comment at the top of each file is the full task. |
+| `texts/corpus.txt` | A short text about a student's day. Part A learns from it. |
+| `customers.csv` | 15 earlier customers: height, weight, size. Part B learns from it. |
+| `test.csv` | 10 new customers with their real sizes. Part C tests with it. |
+| `lab08.ipynb` | A notebook with a picture of the customers. Not graded. |
+
+Each file has `# TODO` lines. You only fill those in.
+
+</Step>
+
+<Step n={2} title="Part A · autocomplete.py (3 points)" time="10 min" id="part-a">
+
+Your phone suggests the next word. This program does the same, six words in a row.
+
+<Terminal lines={['python autocomplete.py']} out={`Start: we
+we talk about the lab .`} />
+
+Three small pieces:
+
+1. **`train(words)`**: for each word, count which words come after it. This is the loop from the lecture's `nextword.py`. Copy it and return `followers`.
+2. **`predict(followers, word)`**: if the word is not in `followers`, return `None`. Otherwise return the follower with the highest count: `max(options, key=options.get)`.
+3. **`main`**: start a list with the start word. Five times: predict the next word; if it is `None`, stop; otherwise add it. Print the list with `" ".join(...)`.
+
+Try `then`, `after`, `until` and a word that is not in the text.
+
+Notice that `the` gives `the lab . the lab .`: the program walks in a circle. Your phone does the same when you keep tapping the middle suggestion.
+
+</Step>
+
+<Step n={3} title="Part B · size.py (4 points)" time="10 min" id="part-b">
+
+An online shop suggests a T-shirt size. It has no formula. It looks at earlier customers and copies the size of the **most similar** one.
+
+<Terminal lines={['python size.py']} out={`Height (cm): 171
+Weight (kg): 67
+Size: M`} />
+
+Two small functions. Reading the file and asking the questions is already written.
+
+1. **`distance`**: how different are two people? Add the difference in height and the difference in weight. Use `abs()` so the result is never negative: `abs(height1 - height2) + abs(weight1 - weight2)`.
+2. **`classify`**: go through all customers. Keep the one with the smallest distance. Return that customer's size. This is the loop in the lecture's `fruit.py`, with `best_distance` and `best_label`.
+
+Use `<` and not `<=` when you compare distances. Then, when two customers are equally near, the first one in the file wins, and the checks expect that.
+
+</Step>
+
+<Step n={4} title="Part C · evaluate.py (3 points)" time="5 min" id="part-c">
+
+Is the suggester any good? Test it on ten customers it has never seen. We know their real sizes.
+
+<Terminal lines={['python evaluate.py']} out={`Correct: 9/10
+Accuracy: 90%`} />
+
+The file already imports `classify` and `load` from your `size.py` and loads both files. You add a loop:
+
+1. For each `height, weight, size` in `test`: if `classify(height, weight, customers) == size`, add 1 to `correct`.
+2. Print `Correct: 9/10` with an f-string, using `correct` and `len(test)`.
+3. Print `Accuracy: 90%`: the whole percent is `100 * correct // len(test)`.
+
+Nine of ten. One customer gets the wrong size. Open the notebook to see which one, and why.
+
+</Step>
+
+<Step n={5} title="Submit" time="2 min" id="submit">
+
+<Terminal lines={['python3 check.py', 'git add -A', 'git commit -m "Lab 8"', 'git push']} />
+
+Your score appears under **Releases** about a minute later. Push before **Friday, November 27, 23:59**. As always, late pushes lose 10% per day for up to five days.
+
+</Step>
+
+## How to submit
+
+> [!note] The short version
+> 1. Accept Lab 8 on Classroom 50 (orange button), open the repository in Codespaces.
+> 2. Fill in the `# TODO` lines in `autocomplete.py`, `size.py`, `evaluate.py`. Run `python3 check.py`.
+> 3. `git add -A && git commit -m "Lab 8" && git push` before **Friday, November 27, 23:59**.
+
+Points: autocomplete 3, size 4, evaluate 3. Part C uses your Part B, so finish B first. The other ways to work and to submit are the same as in [Lab 2](/labs/lab-02#other-ways-to-work-and-submit); this lab needs only Python 3.
+
+## Explore: see the customers
+
+`lab08.ipynb` is not graded and takes ten minutes. It draws the fifteen customers as coloured dots, so you can *see* why nearest neighbor works. Then it does your whole Part B and Part C in three lines with scikit-learn, the library that companies use.
+
+<NotebookEmbed file="labs/templates/lab08/lab08.ipynb" title="Lab 8 · Explore: see the customers, then let a library do it" />
+
+## Challenges (optional, not graded)
+
+1. **Your own text.** Replace `texts/corpus.txt` with a longer text in lowercase (a song, a page of a book). Does the autocomplete sound like the author?
+2. **Three neighbors.** In `size.py`, find the three nearest customers and return the size that appears most often among them.
+3. **A surprise.** Let `autocomplete.py` choose a *random* follower with `random.choice(list(options))`. Run it five times. This is why ChatGPT gives a different answer each time.
+
+## Troubleshooting
+
+> [!note] `KeyError: 'zebra'`
+> `predict` looked up a word that is not in the dict. Check first: `if word not in followers: return None`.
+
+> [!note] Part A prints only the start word
+> `train` still returns an empty dict, or the loop in `main` is missing.
+
+> [!note] `Size: ?`
+> `classify` still returns `"?"`. Return the size of the nearest customer.
+
+> [!note] 176 / 77 gives L and the check wants M
+> You compare with `<=`. Use `<`, so the first of two equally near customers wins.
+
+> [!note] Part C says `Correct: 0/10`
+> Part B is not finished, or you compare with the wrong value. Each row of `test` is `(height, weight, size)`.
+
+> [!note] `git push` is rejected
+> Classroom 50 added a commit to your repository. Run `git pull`, then `git push` again.

@@ -667,6 +667,58 @@ md("""## 6 · Your turn
 4. Find one free API in the [public-apis list](https://github.com/public-apis/public-apis) that could feed your semester project, and make one request to it."""),
 ]
 
+# ---------------------------------------------------------------------------
+# LAB 8 · the size suggester as a picture, and with scikit-learn
+# ---------------------------------------------------------------------------
+LAB08 = [
+md("""# Lab 8 · Explore: see the customers, then let a library do it
+
+**Introduction to Computer Science (YMT113)** · Fall 2026
+
+Nothing here is graded. Ten minutes. In the lab you wrote nearest neighbor by hand.
+Here you *see* why it works, and then do the same in three lines with scikit-learn, the library companies use.
+
+> Where to run it: in your codespace (`customers.csv` and `test.csv` are right there), or in Colab after uploading those two files."""),
+md("""## 1 · Look at the examples
+
+Each dot is an earlier customer. Similar people sit close together, and the sizes form three groups."""),
+code("""import pandas as pd
+import matplotlib.pyplot as plt
+
+customers = pd.read_csv("customers.csv")
+test = pd.read_csv("test.csv")
+
+colors = {"S": "tab:green", "M": "tab:blue", "L": "tab:red"}
+for size, group in customers.groupby("size"):
+    plt.scatter(group["height"], group["weight"], color=colors[size], s=90, label=size)
+plt.scatter([171], [67], color="black", marker="*", s=250, label="new customer")
+plt.xlabel("height (cm)"); plt.ylabel("weight (kg)"); plt.legend()
+plt.show()"""),
+md("""The star is 171 cm and 67 kg. Its nearest dot is blue, so the suggestion is **M**. That is all your `classify` does."""),
+md("""## 2 · The same thing with scikit-learn
+
+`fit` is the learning step (here: remember the examples). `predict` answers for new people. `score` is your `evaluate.py`."""),
+code("""from sklearn.neighbors import KNeighborsClassifier
+
+model = KNeighborsClassifier(n_neighbors=1, metric="manhattan")     # manhattan = |Δheight| + |Δweight|, your distance
+model.fit(customers[["height", "weight"]], customers["size"])
+
+print(model.predict(pd.DataFrame({"height": [171, 160, 186], "weight": [67, 52, 92]})))
+print("accuracy on test.csv:", model.score(test[["height", "weight"]], test["size"]))"""),
+md("""## 3 · Ask three neighbors instead of one
+
+One neighbor can be an unusual customer. Asking the three nearest and taking the majority is steadier. Does the accuracy change?"""),
+code("""for k in (1, 3, 5):
+    model = KNeighborsClassifier(n_neighbors=k, metric="manhattan")
+    model.fit(customers[["height", "weight"]], customers["size"])
+    print(f"k = {k}: accuracy {model.score(test[['height', 'weight']], test['size']):.0%}")"""),
+md("""## 4 · Your turn
+
+1. Which test customer does the model get wrong? Print `test[model.predict(test[["height", "weight"]]) != test["size"]]`. Look at the picture: is the mistake surprising?
+2. Add yourself to the picture (change the star). What size does the model suggest? Is it right?
+3. The shop has examples of adults only. What would the model say for a child of 120 cm and 25 kg? Why can you not trust that answer?"""),
+]
+
 # notebooks that call a live web API: executed locally only, published with their saved outputs
 NEEDS_NETWORK = {"week-09-data"}
 
@@ -679,6 +731,7 @@ NOTEBOOKS = {
     "lab05": (ROOT / "labs" / "templates" / "lab05" / "lab05.ipynb", LAB05),
     "lab06": (ROOT / "labs" / "templates" / "lab06" / "lab06.ipynb", LAB06),
     "lab07": (ROOT / "labs" / "templates" / "lab07" / "lab07.ipynb", LAB07),
+    "lab08": (ROOT / "labs" / "templates" / "lab08" / "lab08.ipynb", LAB08),
 }
 
 
@@ -703,10 +756,12 @@ def execute(path):
     nb = nbformat.read(path, as_version=4)
     with tempfile.TemporaryDirectory() as tmp:
         import shutil
-        for extra in ("images", "dictionaries"):
+        for extra in ("images", "dictionaries", "texts"):
             d = path.parent / extra
             if d.exists():
                 shutil.copytree(d, Path(tmp) / extra)
+        for data in path.parent.glob("*.csv"):
+            shutil.copy(data, tmp)
         client = NotebookClient(nb, timeout=300, kernel_name="python3", allow_errors=True,
                                 skip_cells_with_tag=SKIP_TAG, resources={"metadata": {"path": tmp}})
         client.execute()
