@@ -2,7 +2,7 @@
 /**
  * Inline SVG diagrams for the data-structures week, themed with the site's CSS variables
  * (so they look right in light and dark mode). Usage in MDX: <DsDiagram kind="linked-list" />
- * kinds: array-grow | linked-list | insert-head | bst | hash-table | trie | stack-queue
+ * kinds: array-grow | linked-list | insert-head | bst | hash-table | trie | stack-queue | music-db
  */
 interface Props { kind: string; caption?: string; }
 const { kind, caption } = Astro.props;
@@ -23,6 +23,24 @@ function arrow(x1: number, y1: number, x2: number, y2: number, color = brand) {
 }
 function node(x: number, y: number, val: string, ptr = '', hl = false) {
   return box(x, y, 44, 40, val, hl ? asoft : card, hl ? accent : line) + box(x + 44, y, 44, 40, ptr, soft, line, brand, 12);
+}
+// a database table drawn as a small grid: title, column names, a few sample rows; `key` is the index of the highlighted column
+function table(x: number, y: number, name: string, cols: string[], widths: number[], rows: string[][], key: number, note: string) {
+  const rh = 26, w = widths.reduce((a, b) => a + b, 0);
+  let out = `<text x="${x}" y="${y - 10}" font-family="${mono}" font-size="14" font-weight="700" fill="${ink}">${name}</text>`;
+  out += `<rect x="${x}" y="${y}" width="${w}" height="${rh * (rows.length + 1)}" rx="6" fill="${card}" stroke="${line}" stroke-width="1.5"/>`;
+  let cx = x;
+  cols.forEach((c, i) => {
+    if (i === key) out += `<rect x="${cx}" y="${y}" width="${widths[i]}" height="${rh * (rows.length + 1)}" fill="${asoft}" stroke="${accent}" stroke-width="1.5"/>`;
+    out += `<text x="${cx + 7}" y="${y + 17}" font-family="${mono}" font-size="11.5" font-weight="700" fill="${i === key ? accent : brand}">${c}</text>`;
+    rows.forEach((r, k) => {
+      out += `<text x="${cx + 7}" y="${y + rh * (k + 1) + 17}" font-family="${mono}" font-size="11.5" fill="${ink2}">${r[i]}</text>`;
+    });
+    cx += widths[i];
+  });
+  for (let k = 1; k <= rows.length; k++) out += `<line x1="${x}" y1="${y + rh * k}" x2="${x + w}" y2="${y + rh * k}" stroke="${line}" stroke-width="1"/>`;
+  out += `<text x="${x + w}" y="${y + rh * (rows.length + 1) + 16}" text-anchor="end" font-family="${sans}" font-size="11" fill="${ink3}">${note}</text>`;
+  return out;
 }
 const defs = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
 
@@ -116,6 +134,16 @@ if (kind === 'array-grow') {
     + label(545, 62, '← push and pop both happen here', 'start', ink3, 11) + label(545, 142, 'Mario, placed first, leaves last', 'start', ink3, 11)
     + label(20, 185, 'Both are abstract data types: they say WHAT you can do (add, remove, in which order),', 'start', ink3)
     + label(20, 205, 'not HOW. Underneath, each can be an array of fixed capacity or a linked list that grows.', 'start', ink3);
+} else if (kind === 'music-db') {
+  vb = '0 0 760 232';
+  const ay = 40, sx = 318;
+  svg = table(20, ay, 'artists', ['id', 'name', 'country'], [34, 112, 112],
+      [['1', 'Mavi Kule', 'Türkiye'], ['2', 'Neon Harbor', 'United Kingdom'], ['3', 'Luna Vega', 'Spain']], 0, '… 5 artists in total')
+    + table(sx, ay, 'songs', ['id', 'title', 'artist_id', 'genre', 'seconds', 'plays'], [30, 112, 76, 84, 64, 54],
+      [['1', 'Gece Treni', '1', 'pop', '198', '5400'], ['4', 'Harbor Lights', '2', 'electronic', '187', '7200'], ['7', 'Luna Llena', '3', 'pop', '176', '8800']], 2, '… 14 songs in total')
+    + `<path d="M ${sx + 30 + 112 + 38} ${ay + 104 + 4} V 196 H 37 V ${ay + 104 + 10}" fill="none" stroke="${accent}" stroke-width="2" marker-end="url(#arr)"/>`
+    + label(268, 189, 'each song stores the id of its artist', 'middle', accent, 12)
+    + label(380, 220, 'One row is one thing. One column is one fact about it. The orange columns connect the two tables.', 'middle', ink3, 11.5);
 }
 ---
 <figure class="not-prose my-6 overflow-hidden rounded-2xl border border-line bg-card p-3 shadow-soft">

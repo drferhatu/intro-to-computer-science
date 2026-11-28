@@ -47,9 +47,19 @@ tags: ["SQL", "SQLite", "database", "table", "SELECT", "WHERE", "GROUP BY", "JOI
 
 Every grey box below with a **▶ Run** button is a real database, running inside your browser. Change the query, press Run (or Ctrl + Enter), and see the answer. You cannot break anything: **reset database** puts it back.
 
-The database is a small music app, like a tiny Spotify: five artists and fourteen songs. The names are invented.
-
 Eight capsules. Each has one idea, one example from real life, and queries you can run.
+
+## The database, at a glance
+
+All week we use one small database: a music app, like a tiny Spotify. It has **two tables**. Here is the whole thing in one picture. Come back to it whenever a query confuses you.
+
+<DsDiagram kind="music-db" caption="music.db: two tables, three sample rows of each. The names are invented." />
+
+Three things to read from the picture:
+
+- **`artists`** has one row per artist: an `id`, a `name`, a `country`. There are 5.
+- **`songs`** has one row per song: its `title`, `genre`, length in `seconds`, and how many `plays` it has. There are 14.
+- A song does not store its artist's name. It stores **`artist_id`**, a number that points to the `id` of an artist. "Harbor Lights" has `artist_id` 2, and artist 2 is Neon Harbor. That arrow is the subject of capsule 6.
 
 ## Capsule 1 · What is a database?
 
@@ -152,7 +162,7 @@ ORDER BY total_plays DESC;`} />
 
 ## Capsule 6 · Two tables and a key: JOIN
 
-**The idea.** Look at the songs table again. It does not contain the artist's name. It contains `artist_id`, a number. Why?
+**The idea.** Look at the [picture at the top](#the-database-at-a-glance) again. The songs table does not contain the artist's name. It contains `artist_id`, a number. Why?
 
 Imagine the name were written in every song row. "Kuzey Işığı" would be typed three times. One typo, and the app thinks there are two different artists. And if the band changes its name, you must fix every row.
 
