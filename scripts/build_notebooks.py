@@ -719,12 +719,112 @@ md("""## 4 · Your turn
 3. The shop has examples of adults only. What would the model say for a child of 120 cm and 25 kg? Why can you not trust that answer?"""),
 ]
 
+# ---------------------------------------------------------------------------
+# WEEK 11 · the same questions in SQL and in pandas
+# ---------------------------------------------------------------------------
+WEEK11 = [
+md("""# Week 11 · Explore: the same questions in SQL and in pandas
+
+**Introduction to Computer Science (YMT113)** · Fall 2026
+
+Nothing here is graded. On the week page you ran SQL in the browser. Here you run it from Python, and compare each query
+with the pandas way from week 9. Same question, two languages."""),
+md("""## 1 · Build the database
+
+The cell writes `music.sql`, the next one runs it. `sqlite3` is part of Python."""),
+code("""%%writefile music.sql
+-- music.sql · builds the small music database used in week 11
+-- Create the database file with:   sqlite3 music.db < music.sql
+-- (The artists and songs are invented.)
+
+DROP TABLE IF EXISTS songs;
+DROP TABLE IF EXISTS artists;
+
+CREATE TABLE artists (
+    id      INTEGER PRIMARY KEY,
+    name    TEXT NOT NULL,
+    country TEXT NOT NULL
+);
+
+CREATE TABLE songs (
+    id        INTEGER PRIMARY KEY,
+    title     TEXT NOT NULL,
+    artist_id INTEGER NOT NULL,
+    genre     TEXT NOT NULL,
+    seconds   INTEGER NOT NULL,
+    plays     INTEGER NOT NULL,
+    FOREIGN KEY (artist_id) REFERENCES artists(id)
+);
+
+INSERT INTO artists (id, name, country) VALUES
+    (1, 'Mavi Kule',      'Türkiye'),
+    (2, 'Neon Harbor',    'United Kingdom'),
+    (3, 'Luna Vega',      'Spain'),
+    (4, 'Kuzey Işığı',    'Türkiye'),
+    (5, 'Paper Lanterns', 'United States');
+
+INSERT INTO songs (id, title, artist_id, genre, seconds, plays) VALUES
+    (1,  'Gece Treni',        1, 'pop',        198, 5400),
+    (2,  'Sahil Yolu',        1, 'pop',        215, 3100),
+    (3,  'Yağmurdan Sonra',   1, 'rock',       242, 1800),
+    (4,  'Harbor Lights',     2, 'electronic', 187, 7200),
+    (5,  'Midnight Signal',   2, 'electronic', 224, 2600),
+    (6,  'Low Tide',          2, 'pop',        201,  950),
+    (7,  'Luna Llena',        3, 'pop',        176, 8800),
+    (8,  'Calle Vieja',       3, 'rock',       233, 1200),
+    (9,  'Fırat''ın Kıyısı',  4, 'rock',       258, 4300),
+    (10, 'Harput Akşamı',     4, 'rock',       221, 3900),
+    (11, 'Kar Sesi',          4, 'pop',        190,  700),
+    (12, 'Paper Moon',        5, 'pop',        183, 6100),
+    (13, 'Slow Lantern',      5, 'electronic', 264, 1500),
+    (14, 'Last Bus Home',     5, 'rock',       207, 2900);
+"""),
+code("""import sqlite3
+import pandas as pd
+
+db = sqlite3.connect("music.db")
+db.executescript(open("music.sql", encoding="utf-8").read())
+pd.read_sql("SELECT * FROM artists", db)"""),
+md("""## 2 · Filter and sort
+
+`pd.read_sql(query, db)` sends the query to the database and returns the answer as a DataFrame."""),
+code("""pd.read_sql("SELECT title, plays FROM songs WHERE genre = 'pop' ORDER BY plays DESC LIMIT 3", db)"""),
+md("""The same in pandas: load the whole table, then filter and sort in Python."""),
+code("""songs = pd.read_sql("SELECT * FROM songs", db)
+songs[songs["genre"] == "pop"].sort_values("plays", ascending=False)[["title", "plays"]].head(3)"""),
+md("""## 3 · Group"""),
+code("""pd.read_sql("SELECT genre, COUNT(*) AS songs, SUM(plays) AS total_plays FROM songs GROUP BY genre ORDER BY total_plays DESC", db)"""),
+code("""songs.groupby("genre")["plays"].agg(["count", "sum"]).sort_values("sum", ascending=False)"""),
+md("""## 4 · Join, and a chart"""),
+code("""top = pd.read_sql(\"\"\"
+    SELECT artists.name, SUM(songs.plays) AS total_plays
+    FROM songs JOIN artists ON songs.artist_id = artists.id
+    GROUP BY artists.name ORDER BY total_plays DESC
+\"\"\", db)
+top"""),
+code("""import matplotlib.pyplot as plt
+
+plt.barh(top["name"][::-1], top["total_plays"][::-1])
+plt.xlabel("total plays"); plt.title("Most played artists")
+plt.show()"""),
+md("""## 5 · A placeholder
+
+The value goes in separately, through `?`. Change `"rock"` and run again."""),
+code("""pd.read_sql("SELECT title, plays FROM songs WHERE genre = ? ORDER BY plays DESC", db, params=("rock",))"""),
+md("""## 6 · Your turn
+
+1. Which artist has the longest song? (`JOIN`, `ORDER BY seconds DESC LIMIT 1`.)
+2. The average song length per country.
+3. When would you use SQL, and when pandas? Hint: where does the data live, and how big is it?"""),
+]
+
 # notebooks that call a live web API: executed locally only, published with their saved outputs
 NEEDS_NETWORK = {"week-09-data"}
 
 NOTEBOOKS = {
     "week-02-bits": (ROOT / "notebooks" / "week-02-bits.ipynb", WEEK02),
     "week-09-data": (ROOT / "notebooks" / "week-09-data.ipynb", WEEK09),
+    "week-11-sql": (ROOT / "notebooks" / "week-11-sql.ipynb", WEEK11),
     "lab02": (ROOT / "labs" / "templates" / "lab02" / "lab02.ipynb", LAB02),
     "lab03": (ROOT / "labs" / "templates" / "lab03" / "lab03.ipynb", LAB03),
     "lab04": (ROOT / "labs" / "templates" / "lab04" / "lab04.ipynb", LAB04),

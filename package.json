@@ -16,6 +16,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^5.18.2",
     "pagefind": "^1.5.2",
+    "sql.js": "^1.17.0",
     "tailwindcss": "^4.3.3"
   }
 }

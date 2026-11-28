@@ -1,0 +1,5 @@
+[
+  { "name": "Part A · q1.sql, q2.sql (filter and sort)", "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_a_filter_sort.py", "timeout": 120, "points": 4 },
+  { "name": "Part B · q3.sql, q4.sql (count and group)", "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_b_summarize.py",   "timeout": 120, "points": 4 },
+  { "name": "Part C · q5.sql (join)",                    "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_c_join.py",        "timeout": 120, "points": 2 }
+]

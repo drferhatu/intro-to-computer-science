@@ -60,6 +60,9 @@ EXTRA = {
     ("week-09", "test_convert.py"): {"mode": "script", "files": ["convert.py"], "run": "!python -m pytest -q test_convert.py"},
     ("week-09", "keys.py"): {"before": ["!echo 'API_KEY=abc123' > .env"],
                              "note": "The setup cell creates a `.env` file with a made-up key, as you would on your own computer. Never do this with a real key in a notebook you share."},
+    ("week-11", "query.py"): {"files": ["music.sql"], "before": ["import sqlite3\nsqlite3.connect(\"music.db\").executescript(open(\"music.sql\", encoding=\"utf-8\").read())"]},
+    ("week-11", "inject.py"): {"files": ["music.sql"], "before": ["import sqlite3\nsqlite3.connect(\"music.db\").executescript(open(\"music.sql\", encoding=\"utf-8\").read())"],
+                               "note": "Run it twice: first type `Paper Moon`, then type `x' OR '1'='1`."},
 }
 # every program of these weeks reads this file
 WEEK_FILES = {"week-09": {"table": ["scores.csv"], "chart": ["scores.csv"]}}

@@ -1,0 +1,283 @@
+---
+week: 11
+title: "SQL: Asking a Database Questions"
+description: "Eight short capsules. What a database is, how to ask it questions with SELECT, WHERE, ORDER BY, GROUP BY and JOIN, how to change data, and the one security mistake every programmer must know. Every query on this page runs live, right here in your browser."
+module: m4
+status: ready
+lab: lab-09
+reading: "Optional: CS50 Week 7 notes"
+notebook:
+  file: "notebooks/week-11-sql.ipynb"
+  title: "Week 11 · Explore: the same questions in SQL and in pandas"
+cs50:
+  week: "7"
+  title: "SQL (optional this week)"
+  video: "https://youtu.be/oqRU2So6Z2Y"
+  notes: "https://cs50.harvard.edu/x/2026/notes/7/"
+  slides: "https://cdn.cs50.net/2025/fall/lectures/7/lecture7.pdf"
+  source: "https://cdn.cs50.net/2025/fall/lectures/7/src7.zip"
+  pset: "https://cs50.harvard.edu/x/2026/psets/7/"
+prep:
+  - "Nothing to install and nothing to watch. Open this page on your laptop or phone: the SQL boxes work in the browser."
+  - "Project: tag your repository <code>m3-prototype</code> before the lab slot on Monday. A program that starts and does one small real thing is enough."
+objectives:
+  - "Say what a database, a table, a row and a column are."
+  - "Read data with SELECT, choose rows with WHERE, sort with ORDER BY, cut with LIMIT."
+  - "Summarize with COUNT, SUM, AVG and GROUP BY."
+  - "Connect two tables with JOIN, using a key."
+  - "Add, change and remove rows with INSERT, UPDATE and DELETE, and know why WHERE matters there."
+  - "Run SQL from Python, and prevent SQL injection with placeholders."
+wow:
+  title: "There is a database in your pocket right now. In fact, there are hundreds."
+  text: "WhatsApp keeps your messages in one. Your contacts, your photos list, your browser history: each is a small SQLite database, the same one that runs on this page. SQLite is the most widely used database in the world, with more than a trillion databases in use, and it is written in C by a team of three."
+industry:
+  - { "t": "SQL is everywhere", "d": "Banks, hospitals, e-commerce, universities, games: when data must be kept and questioned, it sits in tables and the questions are SQL. It is fifty years old and still on almost every job posting for developers and analysts." }
+  - { "t": "Your phone runs on SQLite", "d": "Messages, contacts, call history, app settings. Android and iOS both ship it, and so does every Chrome, Firefox and Safari." }
+  - { "t": "One missing WHERE", "d": "An UPDATE or DELETE without WHERE changes every row. Companies have wiped real customer data that way; it is why professionals take backups and test on a copy first." }
+  - { "t": "SQL injection is still a top risk", "d": "In 2015 the British telecom TalkTalk lost the data of about 157 000 customers to an SQL injection and was fined £400 000. The fix has been known for decades: placeholders." }
+resources:
+  - { "title": "SQLBolt", "url": "https://sqlbolt.com/", "note": "Short interactive lessons in the browser. The best next step after this page." }
+  - { "title": "SQLite tutorial", "url": "https://www.sqlitetutorial.net/" }
+  - { "title": "CS50x 2026 · Week 7 notes", "url": "https://cs50.harvard.edu/x/2026/notes/7/", "note": "Optional. Goes further: indexes, race conditions." }
+  - { "title": "xkcd 327 · Exploits of a Mom", "url": "https://xkcd.com/327/", "note": "The famous SQL injection comic: little Bobby Tables." }
+tags: ["SQL", "SQLite", "database", "table", "SELECT", "WHERE", "GROUP BY", "JOIN", "key", "SQL injection"]
+---
+
+## How this page works
+
+Every grey box below with a **▶ Run** button is a real database, running inside your browser. Change the query, press Run (or Ctrl + Enter), and see the answer. You cannot break anything: **reset database** puts it back.
+
+The database is a small music app, like a tiny Spotify: five artists and fourteen songs. The names are invented.
+
+Eight capsules. Each has one idea, one example from real life, and queries you can run.
+
+## Capsule 1 · What is a database?
+
+**The idea.** A database is a program that keeps data in **tables** and answers questions about it. A table looks like a spreadsheet: each **row** is one thing (one song), each **column** is one fact about it (its title, its length).
+
+So why not just use a spreadsheet, or the CSV files of week 9? Three reasons:
+
+- **Size.** A spreadsheet gets slow at a hundred thousand rows. A database is comfortable with a hundred million.
+- **Many users.** A thousand people can use a database at the same moment. Try that with one Excel file.
+- **Questions.** You ask in one sentence, and the database works out how to find the answer.
+
+**In real life.** Think of a library. A CSV file is a pile of books on the floor: everything is there, and you search by hand. A database is the same books with a librarian: you say what you want, and the librarian brings it.
+
+Our database has two tables. Here they are. `SELECT *` means "all columns".
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT * FROM artists;`} />
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT * FROM songs;`} />
+
+The language you just used is **SQL** (say "sequel" or "S-Q-L"). It is not a programming language like C or Python. You do not say *how* to find the answer, with loops and ifs. You say *what* you want.
+
+**In one sentence.** A database keeps data in tables and answers questions asked in SQL.
+
+## Capsule 2 · SELECT: ask for what you want
+
+**The idea.** Every question has the same shape:
+
+```sql
+SELECT columns FROM table;
+```
+
+`SELECT` says which columns you want. `FROM` says which table. `LIMIT 5` says "only the first five rows", useful when a table is large.
+
+**In real life.** At a restaurant you do not ask for "everything in the kitchen". You name the dishes.
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT title, plays FROM songs LIMIT 5;`} />
+
+Try it: change the columns to `title, genre, seconds`. Then remove `LIMIT 5`.
+
+> [!tip] The rules of writing SQL
+> A query ends with a semicolon. Capital letters for the SQL words (`SELECT`, `FROM`) are a habit, not a rule: it helps you see what is SQL and what is your data. Text values go in **single** quotes: `'rock'`.
+
+**In one sentence.** `SELECT columns FROM table` is the shape of every question.
+
+## Capsule 3 · WHERE: only the rows I care about
+
+**The idea.** `WHERE` is a filter. Only rows that pass the test are returned. It is the `if` of SQL.
+
+**In real life.** In a music app you tap "Rock". The app runs a query like this one.
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT title, genre, plays FROM songs WHERE genre = 'rock';`} />
+
+You can combine tests with `AND` and `OR`, as in C and Python:
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT title, plays FROM songs WHERE plays > 5000 AND genre = 'pop';`} />
+
+And you can search inside text with `LIKE`. The `%` means "anything here". This is the search box of every app:
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT title FROM songs WHERE title LIKE '%Lantern%';`} />
+
+> [!note] One `=`, not two
+> In SQL, "is equal to" is a single `=`. There is no `==`. "Not equal" is `!=` or `<>`.
+
+**In one sentence.** `WHERE` keeps the rows that pass a test.
+
+## Capsule 4 · ORDER BY and LIMIT: the top three
+
+**The idea.** `ORDER BY` sorts the answer. Add `DESC` for largest first. Put `LIMIT 3` after it and you have a "top 3".
+
+**In real life.** Every chart you have ever seen: the most played songs, the cheapest flights, the newest messages. Sort, then cut.
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT title, plays FROM songs ORDER BY plays DESC LIMIT 3;`} />
+
+Without `DESC` the order is smallest first. Here are the pop songs, shortest first:
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT title, seconds FROM songs WHERE genre = 'pop' ORDER BY seconds;`} />
+
+Notice the order of the words: `SELECT … FROM … WHERE … ORDER BY … LIMIT`. SQL wants them in exactly this order.
+
+**In one sentence.** `ORDER BY … DESC LIMIT n` gives you the top n.
+
+## Capsule 5 · Counting and grouping
+
+**The idea.** Sometimes you do not want rows. You want one number: how many, how much in total, the average. `COUNT`, `SUM`, `AVG`, `MIN` and `MAX` squeeze many rows into one answer.
+
+**In real life.** "You listened to 14 songs this week, 50 450 plays in total." That sentence is one query.
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT COUNT(*), SUM(plays), ROUND(AVG(seconds), 1) FROM songs;`} />
+
+Now the powerful part. `GROUP BY genre` makes one group per genre and gives the summary **once per group**:
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT genre, COUNT(*) AS songs, SUM(plays) AS total_plays
+FROM songs
+GROUP BY genre
+ORDER BY total_plays DESC;`} />
+
+`AS` gives a column a readable name. Three genres, three rows. If you remember `groupby` in pandas from week 9: it is the same idea, and pandas took it from SQL.
+
+**In one sentence.** `COUNT`, `SUM` and `AVG` summarize; `GROUP BY` does it once per group.
+
+## Capsule 6 · Two tables and a key: JOIN
+
+**The idea.** Look at the songs table again. It does not contain the artist's name. It contains `artist_id`, a number. Why?
+
+Imagine the name were written in every song row. "Kuzey Işığı" would be typed three times. One typo, and the app thinks there are two different artists. And if the band changes its name, you must fix every row.
+
+So each fact is stored **once**. Artists live in their own table, and each has an `id`. A song only stores that number. The `id` is the artist's **key**.
+
+**In real life.** Your student number. The university does not write your name, address and phone on every exam paper. It writes your number, and looks the rest up.
+
+To see songs and artist names together, we **JOIN** the two tables: match each song's `artist_id` with the artist's `id`.
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT songs.title, artists.name, artists.country
+FROM songs
+JOIN artists ON songs.artist_id = artists.id
+WHERE songs.plays > 5000;`} />
+
+`songs.title` means "the column title of the table songs". When two tables are in play, you say which table each column comes from.
+
+Now everything together. Who is the most played artist?
+
+<SqlPlay db="/c/week-11/music.sql" query={`SELECT artists.name, SUM(songs.plays) AS total_plays
+FROM songs
+JOIN artists ON songs.artist_id = artists.id
+GROUP BY artists.name
+ORDER BY total_plays DESC;`} />
+
+Read it slowly, line by line: take the songs, attach each one's artist, make one group per artist, add up the plays, largest first. Five lines, and it is the "Top artists" screen of a music app.
+
+**In one sentence.** Store each fact once, give it a key, and `JOIN` the tables when you need them together.
+
+## Capsule 7 · Changing data: INSERT, UPDATE, DELETE
+
+**The idea.** So far we only read. Three more commands change the data:
+
+- `INSERT` adds a row.
+- `UPDATE` changes rows.
+- `DELETE` removes rows.
+
+**In real life.** You upload a song: `INSERT`. Someone plays it: `UPDATE plays`. You remove it: `DELETE`.
+
+Run these three boxes in order.
+
+<SqlPlay db="/c/week-11/music.sql" auto={false} query={`INSERT INTO songs (title, artist_id, genre, seconds, plays)
+VALUES ('Yeni Şarkı', 4, 'pop', 200, 0);
+
+SELECT id, title, plays FROM songs WHERE artist_id = 4;`} />
+
+We did not give an `id`. The database chose the next free number by itself.
+
+<SqlPlay db="/c/week-11/music.sql" auto={false} query={`UPDATE songs SET plays = plays + 1 WHERE title = 'Yeni Şarkı';
+
+SELECT id, title, plays FROM songs WHERE artist_id = 4;`} />
+
+<SqlPlay db="/c/week-11/music.sql" auto={false} query={`DELETE FROM songs WHERE title = 'Yeni Şarkı';
+
+SELECT COUNT(*) FROM songs;`} />
+
+> [!warning] The most expensive missing word in computing
+> `DELETE FROM songs;` has no `WHERE`. It deletes **every** song. `UPDATE songs SET plays = 0;` sets every song to zero. The database does not ask "are you sure?". Try it in the box above, look at the damage, then press **reset database**. On this page there is a reset button. At a company there is not, unless someone made a backup.
+
+**In one sentence.** `INSERT`, `UPDATE`, `DELETE` change data, and `UPDATE` and `DELETE` need a `WHERE`.
+
+## Capsule 8 · SQL from Python, and one attack to know
+
+**The idea.** Real apps are not written in SQL. They are written in Python, Java or JavaScript, and they **send** SQL to a database. Python can talk to SQLite with nothing to install.
+
+To make the database file on your own computer, download [music.sql](/c/week-11/music.sql) and run `sqlite3 music.db < music.sql`. The **Open in Colab** button on the box does this for you.
+
+<CodeFiles dir="week-11" files={["query.py", "music.sql"]} />
+
+<Terminal lines={['python query.py']} out={`Genre: rock
+Fırat'ın Kıyısı      4300
+Harput Akşamı        3900
+Last Bus Home        2900
+Yağmurdan Sonra      1800
+Calle Vieja          1200`} />
+
+Look at the `?` in the query. It is a **placeholder**. Python sends the user's text separately, as a value. Why not simply glue the text into the query with an f-string? Because of this:
+
+<CodeFiles dir="week-11" files={["inject.py"]} />
+
+A normal user types a song title:
+
+<Terminal lines={['python inject.py']} out={`Song title: Paper Moon
+The database receives: SELECT title, plays FROM songs WHERE title = 'Paper Moon'
+Dangerous version finds 1 song(s)
+Safe version finds      1 song(s)`} />
+
+An attacker types something else:
+
+<Terminal lines={['python inject.py']} out={`Song title: x' OR '1'='1
+The database receives: SELECT title, plays FROM songs WHERE title = 'x' OR '1'='1'
+Dangerous version finds 14 song(s)
+Safe version finds      0 song(s)`} />
+
+Read the second line. The attacker's quote mark **closed** the text, and the rest became part of the command: `OR '1'='1'`, which is always true. The query now returns every row. On a login page, "every row" means every account. This is **SQL injection**.
+
+The safe version found nothing, because with a placeholder the whole input is only a title, and no song has that strange title.
+
+**In real life.** In 2015 attackers used exactly this trick on the British telecom company TalkTalk and took the data of about 157 000 customers. The company was fined £400 000. The fix is one character: `?`.
+
+> [!warning] The rule
+> Never build an SQL command by gluing in text that a user typed. Always use placeholders. This is the SQL version of "never trust user input", which you have heard since week 3.
+
+**In one sentence.** Programs send SQL to databases; user input goes in through `?`, never through string gluing.
+
+## All eight, in one table
+
+| Capsule | SQL | Remember |
+|---|---|---|
+| 1 · Database | tables, rows, columns | A librarian for your data |
+| 2 · Ask | `SELECT … FROM …` | Name the columns you want |
+| 3 · Filter | `WHERE`, `AND`, `LIKE` | Only rows that pass the test |
+| 4 · Sort | `ORDER BY … DESC LIMIT n` | The top n |
+| 5 · Summarize | `COUNT`, `SUM`, `AVG`, `GROUP BY` | One answer per group |
+| 6 · Connect | `JOIN … ON …` | Store once, match by key |
+| 7 · Change | `INSERT`, `UPDATE`, `DELETE` | Never forget `WHERE` |
+| 8 · From code | `?` placeholders | Never glue user text into SQL |
+
+And the order of the words, which never changes:
+
+```sql
+SELECT … FROM … JOIN … ON … WHERE … GROUP BY … ORDER BY … LIMIT …;
+```
+
+## This week's lab
+
+[Lab 9: Ask the Database](/labs/lab-09) is short: five questions about a food-delivery app, one query each. You can try every query in a live box on the lab page before you save it. About 35 minutes.
+
+Next week: the web. HTML, CSS and JavaScript, and how a page like this one is built.

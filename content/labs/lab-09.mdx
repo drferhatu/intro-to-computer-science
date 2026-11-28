@@ -1,0 +1,157 @@
+---
+lab: 9
+week: 11
+title: "Ask the Database"
+description: "A short lab, about 35 minutes. Five questions about a food-delivery app, one SQL query each: filter, sort, count, group and join. Try every query live on this page before you save it."
+assignment: lab09
+status: open
+acceptUrl: "https://classroom50.org/FiratUniversity-IJDP-SoftEng/introduction-to-computer-science/assignments/lab09/accept"
+due: "2026-12-04 23:59"
+duration: "35 min"
+points: 10
+language: "SQL"
+files: ["q1.sql", "q2.sql", "q3.sql", "q4.sql", "q5.sql"]
+topics: ["SELECT", "WHERE", "ORDER BY", "LIMIT", "COUNT", "GROUP BY", "JOIN"]
+---
+
+## Goal
+
+You work at a small food-delivery app. Your manager has five questions. Each answer is **one SQL query**, and each query uses one capsule from the [week 11 page](/weeks/week-11).
+
+| Question | You need | Capsule | Points |
+|---|---|---|---|
+| 1 · the best restaurants | `WHERE`, `ORDER BY` | 3, 4 | 2 |
+| 2 · the three biggest orders | `ORDER BY`, `LIMIT` | 4 | 2 |
+| 3 · how many orders, how fast | `COUNT`, `AVG` | 5 | 2 |
+| 4 · orders per customer | `GROUP BY` | 5 | 2 |
+| 5 · who ordered where | `JOIN` | 6 | 2 |
+
+> [!note] You can start without the instructor
+> Every query in this lab looks like a query on the week 11 page with other table and column names. Find the matching capsule, copy its query, change the names.
+
+## The database
+
+Two tables. Look at them first: you cannot ask a table questions before you know its columns.
+
+<SqlPlay db="/c/week-11/food.sql" query={`SELECT * FROM restaurants;`} />
+
+<SqlPlay db="/c/week-11/food.sql" query={`SELECT * FROM orders;`} />
+
+`orders.restaurant_id` is the key that points to `restaurants.id`, exactly like `songs.artist_id` in the lecture. `total` is the price in TL. `minutes` is the delivery time.
+
+## Steps
+
+<Step n={1} title="Accept Lab 9 and open it" time="3 min" id="accept">
+
+**Accept lab lab09** at the top of this page → **Accept assignment** → **Open repository** → **Code** → **Codespaces** → **Create codespace on main**. When the terminal shows `$`:
+
+<Terminal cmd="python3 check.py" out={`:( q1.sql: the three restaurants rated 4.5 or more, best first
+    q1.sql has no query yet
+:( q2.sql: the three most expensive orders, most expensive first
+    q2.sql has no query yet
+:( q3.sql: one row with the number of orders and the average delivery time rounded to 1 decimal
+    q3.sql has no query yet
+:( q4.sql: the number of orders of each customer, most orders first, ties in alphabetical order
+    q4.sql has no query yet
+:( q5.sql: customer, restaurant name and total of every order of 400 TL or more, most expensive first
+    q5.sql has no query yet
+
+0/5 checks passed`} />
+
+There are five files, `q1.sql` to `q5.sql`. Each has the question as a comment. You write **one** `SELECT` under the comment. To see what your query returns:
+
+<Terminal lines={['python run.py q1.sql']} />
+
+</Step>
+
+<Step n={2} title="Try your queries here first" time="any" id="try">
+
+This box is the lab's database, live. Write a query, press Run, look at the answer. When it is right, copy it into the file. Nothing you do here can break anything.
+
+<SqlPlay db="/c/week-11/food.sql" auto={false} query={`SELECT name, cuisine FROM restaurants WHERE cuisine = 'kebab';`} />
+
+</Step>
+
+<Step n={3} title="Questions 1 and 2 · filter and sort (4 points)" time="10 min" id="part-a">
+
+**q1.sql.** Which restaurants have a rating of 4.5 or more? Best rating first. Columns: `name, rating`.
+
+You need `WHERE rating >= 4.5` and `ORDER BY rating DESC`. Expect three rows, and `Lahmacun 23` on top.
+
+**q2.sql.** The three most expensive orders, most expensive first. Columns: `customer, total`.
+
+This is the "top 3" of capsule 4: `ORDER BY … DESC LIMIT 3`. The first row is `Deniz, 720`.
+
+</Step>
+
+<Step n={4} title="Questions 3 and 4 · count and group (4 points)" time="12 min" id="part-b">
+
+**q3.sql.** How many orders are there, and what is the average delivery time? One row, two numbers.
+
+`COUNT(*)` counts the rows. `AVG(minutes)` is the average; put it inside `ROUND(…, 1)` for one decimal. The answer is `16` and `28.9`.
+
+**q4.sql.** How many orders did each customer make? Most orders first. Columns: `customer`, then the count.
+
+`GROUP BY customer` makes one row per customer. Give the count a name with `AS orders`, then you can sort by it: `ORDER BY orders DESC, customer`. The second part, `, customer`, puts customers with the same count in alphabetical order. `Ada` is first with 5.
+
+</Step>
+
+<Step n={5} title="Question 5 · join (2 points)" time="8 min" id="part-c">
+
+**q5.sql.** For every order of 400 TL or more: who ordered, from which restaurant, and for how much? Most expensive first. Columns: `customer`, restaurant `name`, `total`.
+
+The customer and the total are in `orders`. The restaurant's name is in `restaurants`. So you need both tables:
+
+```sql
+SELECT orders.customer, restaurants.name, orders.total
+FROM orders
+JOIN restaurants ON …
+WHERE …
+ORDER BY …;
+```
+
+Fill in the three `…`. The `ON` part matches the key: `orders.restaurant_id = restaurants.id`. Expect five rows.
+
+</Step>
+
+<Step n={6} title="Submit" time="2 min" id="submit">
+
+<Terminal lines={['python3 check.py', 'git add -A', 'git commit -m "Lab 9"', 'git push']} />
+
+Your score appears under **Releases** about a minute later. Push before **Friday, December 4, 23:59**. Late pushes lose 10% per day for up to five days.
+
+</Step>
+
+## How to submit
+
+> [!note] The short version
+> 1. Accept Lab 9 on Classroom 50 (orange button), open the repository in Codespaces.
+> 2. Write one `SELECT` in each of `q1.sql` … `q5.sql`. Test with `python run.py q1.sql`, then `python3 check.py`.
+> 3. `git add -A && git commit -m "Lab 9" && git push` before **Friday, December 4, 23:59**.
+
+Two points per question. The checks compare your rows with the expected rows: the right columns, in the right order, sorted the right way. The other ways to work and to submit are the same as in [Lab 2](/labs/lab-02#other-ways-to-work-and-submit); this lab needs only Python 3.
+
+## Challenges (optional, not graded)
+
+Try these in the live box above.
+
+1. **The slowest restaurant.** Average delivery time per restaurant, slowest first. (`JOIN`, `GROUP BY`, `AVG`.)
+2. **Money per cuisine.** The total of all orders for each cuisine.
+3. **Nobody ordered?** Is there a restaurant with no orders? Count the orders per restaurant and look.
+
+## Troubleshooting
+
+> [!note] `near "…": syntax error`
+> SQLite tells you the word it did not understand. Most often: a missing comma between columns, a missing quote, or the words in the wrong order. The order is always `SELECT … FROM … JOIN … WHERE … GROUP BY … ORDER BY … LIMIT`.
+
+> [!note] `no such column: name`
+> The column is in the other table, or misspelled. Look at the two tables at the top of this page.
+
+> [!note] "the rows are right but the order is wrong"
+> Add or fix `ORDER BY`. Largest first needs `DESC`.
+
+> [!note] "expected 2 column(s), got 6"
+> You wrote `SELECT *`. Name the columns the question asks for, in that order.
+
+> [!note] `git push` is rejected
+> Classroom 50 added a commit to your repository. Run `git pull`, then `git push` again.

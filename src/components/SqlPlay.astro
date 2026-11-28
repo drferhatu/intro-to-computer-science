@@ -1,0 +1,108 @@
+---
+/**
+ * A live SQL box: a real SQLite (sql.js, WebAssembly) running in the browser.
+ * The database is built from a .sql file under public/, shared by all boxes of the page that name the same file,
+ * so an INSERT in one box is visible in the next. "Reset" rebuilds it.
+ *
+ *   <SqlPlay db="/c/week-11/music.sql" query={`SELECT * FROM artists;`} />
+ *
+ * Runs its prepared query once when the page loads (unless auto={false}), then on the Run button or Ctrl/Cmd + Enter.
+ */
+import { href } from '@/lib/site';
+interface Props { db: string; query?: string; title?: string; auto?: boolean; }
+const { db, query = '', title, auto = true } = Astro.props;
+const name = title ?? db.split('/').pop()!.replace(/\.sql$/, '.db');
+const lines = Math.max(2, query.trim().split('\n').length);
+---
+<div class="sqlplay not-prose my-5 overflow-hidden rounded-xl border border-line-2 bg-card shadow-soft"
+     data-sqlplay data-db={href(db)} data-vendor={href('/vendor/sqljs/')} data-auto={auto ? '1' : '0'}>
+  <div class="flex flex-wrap items-center gap-2 border-b border-line bg-paper-2 px-3 py-1.5">
+    <span class="font-mono text-[11px] font-medium text-ink-3">&gt;_ sqlite · {name} · live</span>
+    <span class="ml-auto flex items-center gap-1">
+      <button type="button" data-reset title="Rebuild the database as it was at the start" class="rounded-md border border-line-2 bg-card px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:border-ink hover:text-ink">reset database</button>
+      <button type="button" data-run title="Ctrl + Enter" class="rounded-md border border-accent/40 bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold text-accent hover:border-accent">▶ Run</button>
+    </span>
+  </div>
+  <textarea spellcheck="false" autocapitalize="off" autocomplete="off" rows={lines}
+    class="block w-full resize-y border-0 bg-[var(--code-bg)] px-4 py-3 font-mono text-[13.5px] leading-relaxed text-ink outline-none focus:ring-0">{query.trim()}</textarea>
+  <div data-out class="max-h-[26rem] overflow-auto border-t border-line px-4 py-3 font-mono text-[13px] text-ink-2">
+    <span class="text-ink-3">Press ▶ Run (or Ctrl + Enter).</span>
+  </div>
+</div>
+
+<script>
+  type Db = { exec: (sql: string) => { columns: string[]; values: unknown[][] }[]; getRowsModified: () => number; close: () => void };
+  const w = window as any;
+  w.__sqlplay ??= { engine: null as Promise<any> | null, dbs: new Map<string, Promise<Db>>() };
+  const state = w.__sqlplay;
+
+  function engine(vendor: string): Promise<any> {
+    state.engine ??= new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = vendor + 'sql-wasm.js';
+      s.onload = () => w.initSqlJs({ locateFile: (f: string) => vendor + f }).then(resolve, reject);
+      s.onerror = () => reject(new Error('could not load the SQL engine'));
+      document.head.appendChild(s);
+    });
+    return state.engine;
+  }
+
+  function database(url: string, vendor: string, fresh = false): Promise<Db> {
+    if (fresh) state.dbs.delete(url);
+    if (!state.dbs.has(url)) {
+      state.dbs.set(url, Promise.all([engine(vendor), fetch(url).then((r) => { if (!r.ok) throw new Error('could not load ' + url); return r.text(); })])
+        .then(([SQL, script]) => { const db = new SQL.Database(); db.run(script); return db as Db; }));
+    }
+    return state.dbs.get(url)!;
+  }
+
+  const esc = (v: unknown) => String(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+
+  function render(out: HTMLElement, results: { columns: string[]; values: unknown[][] }[], changed: number) {
+    if (results.length === 0) {
+      out.innerHTML = `<span class="text-true">✓ Done.</span> <span class="text-ink-3">${changed} row${changed === 1 ? '' : 's'} changed. Nothing to show: run a SELECT to look.</span>`;
+      return;
+    }
+    out.innerHTML = results.map((r) => {
+      const head = r.columns.map((c) => `<th class="border-b border-line-2 px-3 py-1 text-left font-semibold text-ink">${esc(c)}</th>`).join('');
+      const body = r.values.map((row) => '<tr>' + row.map((v) =>
+        `<td class="border-b border-line px-3 py-1 ${typeof v === 'number' ? 'text-right tabular-nums' : ''} ${v === null ? 'text-ink-3' : 'text-ink-2'}">${v === null ? 'NULL' : esc(v)}</td>`).join('') + '</tr>').join('');
+      const n = r.values.length;
+      return `<table class="mb-1 border-collapse"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><div class="mb-3 text-[11px] text-ink-3">${n} row${n === 1 ? '' : 's'}</div>`;
+    }).join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sqlplay]').forEach((box) => {
+    if (box.dataset.bound) return;
+    box.dataset.bound = '1';
+    const url = box.dataset.db!, vendor = box.dataset.vendor!;
+    const area = box.querySelector('textarea')!;
+    const out = box.querySelector<HTMLElement>('[data-out]')!;
+
+    const run = async (fresh = false) => {
+      out.innerHTML = '<span class="text-ink-3">running…</span>';
+      try {
+        const db = await database(url, vendor, fresh);
+        const results = db.exec(area.value);
+        render(out, results, db.getRowsModified());
+      } catch (e: any) {
+        out.innerHTML = `<span class="text-false">✗ ${esc(e?.message ?? e)}</span><div class="mt-1 text-[11px] text-ink-3">Read the message: it names the word SQLite did not understand.</div>`;
+      }
+    };
+
+    box.querySelector('[data-run]')!.addEventListener('click', () => run());
+    box.querySelector('[data-reset]')!.addEventListener('click', async () => {
+      await database(url, vendor, true).catch(() => {});
+      out.innerHTML = '<span class="text-true">✓ Database rebuilt.</span> <span class="text-ink-3">Press ▶ Run.</span>';
+    });
+    area.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+      if (e.key === 'Tab') { e.preventDefault(); area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end'); }
+    });
+
+    // show the answer of the prepared query as soon as the page is ready (in page order, so the shared database stays consistent)
+    if (box.dataset.auto === '1') {
+      state.queue = (state.queue ?? Promise.resolve()).then(() => run());
+    }
+  });
+</script>
