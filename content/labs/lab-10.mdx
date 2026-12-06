@@ -1,0 +1,189 @@
+---
+lab: 10
+week: 12
+title: "Your First Web Page"
+description: "A short lab, about 40 minutes. Build a small page about yourself in three files: the structure in HTML, the look in CSS, and one button that does something in JavaScript. Try everything in a live box on this page first."
+assignment: lab10
+status: open
+acceptUrl: "https://classroom50.org/FiratUniversity-IJDP-SoftEng/introduction-to-computer-science/assignments/lab10/accept"
+due: "2026-12-11 23:59"
+duration: "40 min"
+points: 10
+language: "HTML · CSS · JavaScript"
+files: ["index.html", "style.css", "script.js"]
+topics: ["HTML", "tags", "attributes", "CSS", "class", "JavaScript", "event"]
+---
+
+## Goal
+
+You build a small page about yourself. Three files, three jobs, as in the [week 12 page](/weeks/week-12):
+
+| Part | File | You add | Capsules | Points |
+|---|---|---|---|---|
+| A | `index.html` | a title, a heading, a paragraph, a picture, a list, a link | 2, 3, 4 | 4 |
+| B | `style.css` | three rules: the page, a card, one of your choice | 5, 6 | 3 |
+| C | `script.js` | one button that writes a message | 7 | 3 |
+
+It is your page. The checks only look for the pieces; what you write and which colours you choose are up to you.
+
+> [!note] You can start without the instructor
+> Every piece of this lab is in a live box on the week 12 page. Copy from there, then change it to make it yours.
+
+## Try things here first
+
+A live box with all three languages. Nothing here is saved; it is for experiments.
+
+<WebPlay title="playground" html={`<div class="card">
+  <h1>Your name</h1>
+  <p>One sentence about you.</p>
+  <button id="hello">Say hello</button>
+  <p id="message"></p>
+</div>`} css={`body {
+  background-color: #f3f6f4;
+  font-family: system-ui, sans-serif;
+}
+
+.card {
+  padding: 20px;
+  border: 2px solid teal;
+  border-radius: 12px;
+}`} js={`const button = document.querySelector("#hello");
+const message = document.querySelector("#message");
+
+button.addEventListener("click", function () {
+  message.textContent = "Hello!";
+});`} />
+
+## Steps
+
+<Step n={1} title="Accept Lab 10 and open it" time="3 min" id="accept">
+
+**Accept lab lab10** at the top of this page → **Accept assignment** → **Open repository** → **Code** → **Codespaces** → **Create codespace on main**. When the terminal shows `$`:
+
+<Terminal cmd="python3 check.py" out={`:( index.html has a real <title> and exactly one <h1> with text
+    replace TODO in <title> with the title of your page
+:( index.html has a paragraph with text and an image with src and alt
+    add a <p> that says something about you
+:( index.html has a list with at least three items and a link whose href starts with http
+    add a list: <ul> or <ol>
+:( index.html links style.css and has an element with class="card"
+    connect the stylesheet in the head: <link rel="stylesheet" href="style.css">
+:( style.css styles body (background-color, font-family), .card (padding, border) and one more selector
+    write a rule for body
+:( index.html has a button with id="hello", a paragraph with id="message", and loads script.js
+    add <button id="hello">...</button>
+:( script.js finds the two elements, listens for a click, and changes the text of the message
+    find the button: document.querySelector("#hello")
+
+0/7 checks passed`} />
+
+**See your page.** In the file list on the left, right-click `index.html` → **Show Preview**. A panel opens with your page. It updates as you type. Keep it open next to the code.
+
+</Step>
+
+<Step n={2} title="Part A · index.html (4 points)" time="15 min" id="part-a">
+
+Open `index.html`. The skeleton is there. Inside `<body>`, add:
+
+1. **A title.** In the `<head>`, replace `TODO` with the title of your page.
+2. **One heading.** `<h1>` with your name. Exactly one `h1`.
+3. **A paragraph.** `<p>` with a sentence about you.
+4. **A picture.** `<img src="photo.svg" alt="…">`. The file `photo.svg` is in the folder. Write a real `alt` text: a few words that describe the picture.
+5. **A list.** `<ul>` with at least three `<li>`: things you like.
+6. **A link.** `<a href="https://…">some text</a>`. The address must start with `http`.
+
+<Terminal cmd="python3 check.py" />
+
+The first three checks should now be `:)`.
+
+</Step>
+
+<Step n={3} title="Part B · style.css (3 points)" time="12 min" id="part-b">
+
+Two small changes in `index.html` first:
+
+- In the `<head>`, connect the stylesheet: `<link rel="stylesheet" href="style.css">`
+- Wrap your content in a card: `<div class="card">` before it, `</div>` after it.
+
+Then open `style.css` and write three rules:
+
+1. **`body`**: a `background-color` and a `font-family`.
+2. **`.card`**: `padding` and a `border`. Try `border-radius`, and `max-width: 420px` with `margin: 30px auto` to put the card in the middle.
+3. **One more**, your choice: `h1`, `p`, `a`, `img`…
+
+Do not forget the dot in `.card`: it means "elements with `class="card"`".
+
+</Step>
+
+<Step n={4} title="Part C · script.js (3 points)" time="8 min" id="part-c">
+
+In `index.html`, inside the card, add a button and an empty paragraph:
+
+```html
+<button id="hello">Say hello</button>
+<p id="message"></p>
+```
+
+At the very end of the body, just before `</body>`, load the script:
+
+```html
+<script src="script.js"></script>
+```
+
+Now `script.js`, three steps: **find, listen, change**.
+
+```js
+const button = document.querySelector("#hello");
+const message = document.querySelector("#message");
+
+button.addEventListener("click", function () {
+  message.textContent = "…";
+});
+```
+
+Write your own message. Press the button in the preview.
+
+Why is the `<script>` tag last? The browser reads the page from top to bottom. If the script ran first, the button would not exist yet, and `querySelector` would find nothing.
+
+</Step>
+
+<Step n={5} title="Submit" time="2 min" id="submit">
+
+<Terminal lines={['python3 check.py', 'git add -A', 'git commit -m "Lab 10"', 'git push']} />
+
+Your score appears under **Releases** about a minute later. Push before **Friday, December 11, 23:59**. Late pushes lose 10% per day for up to five days.
+
+</Step>
+
+## How to submit
+
+> [!note] The short version
+> 1. Accept Lab 10 on Classroom 50 (orange button), open the repository in Codespaces.
+> 2. Fill in `index.html`, `style.css` and `script.js`. Look at the page with **Show Preview**. Run `python3 check.py`.
+> 3. `git add -A && git commit -m "Lab 10" && git push` before **Friday, December 11, 23:59**.
+
+Points: HTML 4, CSS 3, JavaScript 3. The other ways to work and to submit are the same as in [Lab 2](/labs/lab-02#other-ways-to-work-and-submit). On your own computer you need nothing at all: edit the three files in any editor and double-click `index.html`.
+
+## Challenges (optional, not graded)
+
+1. **Dark mode.** Add a second button that switches your page to dark colours and back. Capsule 8 has the code.
+2. **Count the clicks.** Make the message say how many times the button was pressed.
+3. **A row of cards.** Add three small cards, your three favourite films or foods, in a row with `display: flex`.
+4. **Put it online.** Copy your three files into a new **public** repository on your own GitHub account, then **Settings → Pages → Deploy from a branch → main**. In a minute your page has a real address that you can send to your family.
+
+## Troubleshooting
+
+> [!note] My CSS does nothing
+> Check the `<link>` tag in the head: `rel="stylesheet"` and `href="style.css"`, spelled exactly. Then check for a missing `}` or `;` in `style.css`.
+
+> [!note] The button does nothing
+> Open the developer tools in the preview (right-click → Inspect → Console) and read the red message. Usually the `<script>` tag is missing or not at the end of the body, or an id is misspelled: `id="hello"` in the HTML must match `"#hello"` in the script.
+
+> [!note] The picture does not show
+> The `src` must be the exact file name: `photo.svg`. Upper and lower case matter.
+
+> [!note] "the page needs exactly one `<h1>`"
+> You have two, or none. Use `<h2>` for smaller headings.
+
+> [!note] `git push` is rejected
+> Classroom 50 added a commit to your repository. Run `git pull`, then `git push` again.

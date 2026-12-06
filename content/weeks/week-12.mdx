@@ -1,0 +1,360 @@
+---
+week: 12
+title: "The Web: HTML, CSS and JavaScript"
+description: "Eight short capsules. What a web page is, how HTML gives it structure, how CSS gives it style and how JavaScript makes it react. Every example on this page is live: change the code and watch the page change."
+module: m5
+status: ready
+lab: lab-10
+reading: "Optional: CS50 Week 8 notes; MDN, Getting started with the web"
+cs50:
+  week: "8"
+  title: "HTML, CSS, JavaScript (optional this week)"
+  video: "https://youtu.be/yYst7puZXjw"
+  notes: "https://cs50.harvard.edu/x/2026/notes/8/"
+  slides: "https://cdn.cs50.net/2025/fall/lectures/8/lecture8.pdf"
+  source: "https://cdn.cs50.net/2025/fall/lectures/8/src8.zip"
+  pset: "https://cs50.harvard.edu/x/2026/psets/8/"
+prep:
+  - "Nothing to install and nothing to watch. Open this page on your laptop: the boxes work in the browser."
+  - "On any website, right-click a word and choose <em>Inspect</em>. Look for one minute. Do not worry about understanding it; on Monday you will."
+objectives:
+  - "Say what happens when you open a web page: a request goes out, text comes back."
+  - "Write HTML with headings, paragraphs, links, images and lists, and explain tags and attributes."
+  - "Write the skeleton of a complete HTML page."
+  - "Style a page with CSS: selectors, properties, classes."
+  - "Explain padding, border and margin, and put boxes in a row."
+  - "Write JavaScript that reacts to a click and changes the page."
+  - "Read what a user typed and answer on the page."
+wow:
+  title: "Every website you have ever used sent you its source code. You can read all of it."
+  text: "Right-click, Inspect. The HTML, the CSS and the JavaScript of the page are all there, because your browser needs them to draw the page. You can even change them and watch the page change, on your own screen only. The web is the one big platform where the code is open by design. That is why it is the best place to learn."
+industry:
+  - { "t": "The browser is the platform", "d": "Gmail, Google Docs, Figma, Spotify's desktop app, and VS Code, the editor you use in Codespaces: all are HTML, CSS and JavaScript." }
+  - { "t": "JavaScript is the most used language", "d": "Year after year, developer surveys put JavaScript first. It runs in every browser on Earth, and on servers too." }
+  - { "t": "Accessibility is law", "d": "A blind user's screen reader reads your HTML aloud. Real headings and alt text on images are what it needs. In the EU and the US, sites that ignore this are fined." }
+  - { "t": "This site is made of the same three", "d": "The page you are reading is HTML, CSS and JavaScript. Tools like Astro and Tailwind write some of it for us, but what arrives in your browser is exactly what you learn today." }
+resources:
+  - { "title": "MDN · Getting started with the web", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website", "note": "The best free reference for HTML, CSS and JavaScript." }
+  - { "title": "Flexbox Froggy", "url": "https://flexboxfroggy.com/", "note": "Learn to place boxes in a row, as a game." }
+  - { "title": "CS50x 2026 · Week 8 notes", "url": "https://cs50.harvard.edu/x/2026/notes/8/", "note": "Optional. Goes further: HTTP, forms, more JavaScript." }
+  - { "title": "Last year's HTML/CSS/JS examples", "url": "https://github.com/drferhatu/Introt-to-Comp-Sci---html-css-js-", "note": "Counter, to-do list, form check, colour generator." }
+tags: ["HTML", "CSS", "JavaScript", "tag", "attribute", "selector", "class", "box model", "flexbox", "event", "DOM"]
+---
+
+## How this page works
+
+Every box below is live. The top half is code. The bottom half is the page that the browser makes from it. **Change the code and the page changes at once.** The **reset** button puts the code back.
+
+A web page is made of three languages. Each has one job:
+
+| Language | Its job | Think of |
+|---|---|---|
+| **HTML** | structure: what is on the page | the skeleton |
+| **CSS** | style: how it looks | the clothes |
+| **JavaScript** | behaviour: what it does | the muscles |
+
+Eight capsules: one about the web, three on HTML, two on CSS, two on JavaScript.
+
+## Capsule 1 · What is a web page?
+
+**The idea.** A web page is a **text file**. It sits on a computer somewhere, called a **server**. When you type an address, your browser sends a short message: "please send me this page". The server sends the text back. Your browser reads the text and draws the page.
+
+That is all. Ask, receive, draw.
+
+**In real life.** Ordering by post. You send a letter with what you want (the **request**). A parcel comes back (the **response**). The address on the envelope is the **URL**.
+
+```text
+https://drferhatu.github.io/intro-to-computer-science/weeks/week-12
+└─┬─┘   └────────┬────────┘└────────────────┬───────────────────┘
+ how        which server              which page on it
+```
+
+The server also answers with a number. You know one of them already: **404** means "there is no such page". **200** means "here it is".
+
+> [!try] Look behind this page
+> Right-click anywhere on this page and choose **Inspect** (or press F12). The panel that opens is the **developer tools**. The tab *Elements* shows the HTML of this page. Every web developer has this panel open all day.
+
+**In one sentence.** The browser asks a server for a text file, and draws what the text describes.
+
+## Capsule 2 · HTML: say what things are
+
+**The idea.** HTML does not say how things look. It says **what they are**: this is a heading, this is a paragraph, this is a link. You mark each piece with a **tag**: an opening tag `<p>`, the content, and a closing tag `</p>`.
+
+**In real life.** Moving house. You write on every box what is inside: "kitchen", "books". The label does not change the box. It tells the movers what to do with it. Tags are labels for the browser.
+
+<WebPlay html={`<h1>Fırat University</h1>
+<p>We are learning <strong>HTML</strong> today.</p>
+<p>This is a second paragraph.</p>`} />
+
+Try it: change the text in the heading. Change `<h1>` and `</h1>` to `<h2>`. Remove one `</p>` and see that the browser still does its best.
+
+| Tag | It means |
+|---|---|
+| `<h1>` to `<h6>` | a heading; `h1` is the most important |
+| `<p>` | a paragraph |
+| `<strong>` | important text (shown bold) |
+| `<em>` | emphasized text (shown italic) |
+
+**In one sentence.** A tag is a label that tells the browser what a piece of content is.
+
+## Capsule 3 · Links, images and lists
+
+**The idea.** Some tags need extra information. A link must know **where** it goes. An image must know **which file** to show. That extra information is an **attribute**: a name and a value inside the opening tag.
+
+**In real life.** The label on the box says "books", and a second line says "second floor, left room". The attribute is the second line.
+
+<WebPlay html={`<p>Visit <a href="https://www.firat.edu.tr">the university</a>.</p>
+
+<img src="https://drferhatu.github.io/intro-to-computer-science/img/week-12/campus.svg"
+     alt="A drawing of hills, a river and a rising sun" width="200">
+
+<ul>
+  <li>HTML</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+</ul>`} />
+
+- `<a href="…">` is a link. `href` says where it goes.
+- `<img src="…" alt="…">` is an image. `src` is the file. **`alt`** is the text for people who cannot see the picture, and for when the picture does not load. Always write it.
+- `<ul>` is a list, and each `<li>` is one item. Change `ul` to `ol` and the items get numbers.
+
+Notice that `<img>` has no closing tag. It has no content to wrap.
+
+**In one sentence.** Attributes give a tag the details it needs: `href` for links, `src` and `alt` for images.
+
+## Capsule 4 · A complete page
+
+**The idea.** So far we wrote pieces. A real page has a fixed skeleton around them, always the same:
+
+<WebPlay title="my-page.html" html={`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>My first page</title>
+  </head>
+  <body>
+    <h1>Hello, web</h1>
+    <p>This is a complete page.</p>
+  </body>
+</html>`} />
+
+Read it from the outside in:
+
+- `<!DOCTYPE html>` says "this is a modern HTML page".
+- `<html>` wraps everything. `lang="en"` says the page is in English.
+- `<head>` is information **about** the page. It is not shown. The `<title>` is the text on the browser tab.
+- `<body>` is everything you **see**.
+
+Tags sit inside other tags, like boxes inside boxes. That is why we indent, exactly as in C and Python.
+
+**In real life.** A letter: the envelope (`head`: who, what, which language) and the sheet inside (`body`: the message).
+
+> [!tip] You can do this right now
+> Open a plain text editor, paste the code above, save it as `page.html`, and double-click the file. Your browser opens it. You have made a web page. No server, no installation.
+
+**In one sentence.** Every page is `html`, with a `head` for information and a `body` for what you see.
+
+## Capsule 5 · CSS: how it looks
+
+**The idea.** HTML said what things are. **CSS** says how they look. A CSS rule has two parts: **who** it is for, and **what** changes.
+
+```css
+h1 {
+  color: teal;
+}
+```
+
+`h1` is the **selector**: every `h1` on the page. Inside the braces, `color` is a **property** and `teal` is its **value**.
+
+**In real life.** A school uniform rule: "all first-year students wear a blue shirt". Who: first-year students. What: blue shirt.
+
+Click the **CSS** tab in this box and change the colours.
+
+<WebPlay html={`<h1>Menu of the day</h1>
+<p>Lentil soup</p>
+<p class="special">Chef's special: Harput köfte</p>
+<p>Rice pudding</p>`} css={`h1 {
+  color: teal;
+  font-family: Georgia, serif;
+}
+
+p {
+  font-size: 18px;
+}
+
+.special {
+  color: white;
+  background-color: crimson;
+}`} />
+
+Look at the third rule. It starts with a dot: `.special`. It applies only to tags that say `class="special"` in the HTML. A **class** is a name you give to some elements so that you can style just those.
+
+| Selector | It selects |
+|---|---|
+| `p` | every `<p>` |
+| `.special` | every element with `class="special"` |
+| `#logo` | the one element with `id="logo"` |
+
+**In one sentence.** A CSS rule is a selector (who) and properties (what changes).
+
+## Capsule 6 · Everything is a box
+
+**The idea.** The browser sees every element as a **box**. Three properties control the space of a box:
+
+- **padding**: space inside the box, between the content and the edge.
+- **border**: the edge itself.
+- **margin**: space outside the box, between it and its neighbours.
+
+**In real life.** A framed picture on a wall. The white card around the photo is the padding. The wooden frame is the border. The empty wall between two frames is the margin.
+
+<WebPlay html={`<div class="card">Soup · 60 TL</div>
+<div class="card">Köfte · 220 TL</div>
+<div class="card">Pudding · 80 TL</div>`} css={`.card {
+  padding: 12px;
+  border: 2px solid teal;
+  margin: 8px;
+  border-radius: 10px;
+}`} />
+
+`<div>` is a tag with no meaning of its own: a plain box, used to group things. Try `padding: 30px`. Try `margin: 0`. Try `border-radius: 0`.
+
+The three cards sit under each other. To put them **in a row**, wrap them in one outer box and tell that box to line up its children:
+
+<WebPlay html={`<div class="row">
+  <div class="card">Soup · 60 TL</div>
+  <div class="card">Köfte · 220 TL</div>
+  <div class="card">Pudding · 80 TL</div>
+</div>`} css={`.row {
+  display: flex;
+  gap: 10px;
+}
+
+.card {
+  padding: 12px;
+  border: 2px solid teal;
+  border-radius: 10px;
+}`} />
+
+`display: flex` is called **flexbox**. One line, and the children stand side by side. The product cards of every online shop are made this way.
+
+**In one sentence.** Every element is a box with padding, border and margin, and `display: flex` puts boxes in a row.
+
+## Capsule 7 · JavaScript: make it do something
+
+**The idea.** HTML and CSS describe a page that sits still. **JavaScript** is a programming language that runs inside the page. And here is the good news: you already know it. Variables, `if`, `for`, functions: the same ideas as in C and Python, with slightly different words.
+
+Click the **JavaScript** tab. `console.log` prints, like `printf`. Its output appears in the grey strip under the page.
+
+<WebPlay html={`<p>Open the JavaScript tab.</p>`} js={`let total = 0;
+
+for (let i = 1; i <= 5; i++) {
+  total = total + i;
+}
+
+if (total > 10) {
+  console.log("The total is big: " + total);
+} else {
+  console.log("The total is small: " + total);
+}`} />
+
+That `for` loop is C, almost letter for letter. `let` makes a variable; you do not write its type, as in Python.
+
+Now the part that is new. JavaScript can **wait for something to happen** and then **change the page**. Something that happens, a click, a key press, is called an **event**.
+
+**In real life.** A doorbell. Nothing happens until someone presses it. When they do, a fixed thing happens: it rings.
+
+<WebPlay html={`<button id="like">👍 Like</button>
+<p id="count">0 likes</p>`} js={`let likes = 0;
+
+const button = document.querySelector("#like");
+const text = document.querySelector("#count");
+
+button.addEventListener("click", function () {
+  likes = likes + 1;
+  text.textContent = likes + " likes";
+});`} />
+
+Press the button a few times. Then read the code, three steps:
+
+1. **Find** the elements. `document.querySelector("#like")` finds the element with `id="like"`. The `#` is the same as in CSS.
+2. **Listen.** `addEventListener("click", …)` says: when this is clicked, run this function.
+3. **Change the page.** `text.textContent = …` replaces the text inside the paragraph.
+
+Find, listen, change. Every like button, every menu that opens, every "add to basket" is these three steps.
+
+**In one sentence.** JavaScript waits for an event, then changes the page.
+
+## Capsule 8 · Reading what the user typed
+
+**The idea.** A page becomes useful when it takes input. `<input>` is a box to type in. JavaScript reads what is inside with `.value`.
+
+**In real life.** Every search box, every login form, every message field you have ever used.
+
+<WebPlay html={`<input id="name" placeholder="Your name">
+<button id="go">Say hello</button>
+<p id="answer"></p>`} css={`input, button {
+  font-size: 16px;
+  padding: 6px 10px;
+}
+
+#answer {
+  font-size: 20px;
+  color: teal;
+}`} js={`const input = document.querySelector("#name");
+const button = document.querySelector("#go");
+const answer = document.querySelector("#answer");
+
+button.addEventListener("click", function () {
+  const name = input.value;
+
+  if (name === "") {
+    answer.textContent = "Please type your name first.";
+  } else {
+    answer.textContent = "Hello, " + name + "!";
+  }
+});`} />
+
+Type your name and press the button. Then press it with the box empty.
+
+This box uses all three languages at once. Open each tab:
+
+- **HTML** made the input, the button and an empty paragraph.
+- **CSS** made them larger and coloured the answer.
+- **JavaScript** read the input, checked it, and wrote the answer.
+
+The `if (name === "")` is the "never trust user input" rule from week 3, in a new language. (`===` is JavaScript's "is equal to".)
+
+One more, because you use it every night. A dark mode switch is one line of JavaScript and a few lines of CSS:
+
+<WebPlay html={`<button id="switch">🌙 Dark mode</button>
+<p>Press the button. Press it again.</p>`} css={`body.dark {
+  background-color: #1b1f24;
+  color: white;
+}`} js={`document.querySelector("#switch").addEventListener("click", function () {
+  document.body.classList.toggle("dark");
+});`} />
+
+The JavaScript only adds or removes the class `dark` on the body. The CSS decides what `dark` looks like. Each language does its own job.
+
+**In one sentence.** `<input>` takes text, `.value` reads it, and JavaScript decides what to show.
+
+## All eight, in one table
+
+| Capsule | You learned | Remember |
+|---|---|---|
+| 1 · The web | request, response, URL | Ask, receive, draw |
+| 2 · HTML | `<h1>`, `<p>`, `<strong>` | A tag is a label |
+| 3 · Attributes | `<a href>`, `<img src alt>`, `<ul><li>` | Details go in attributes |
+| 4 · A whole page | `html`, `head`, `body` | Information, then content |
+| 5 · CSS | selector, property, value, class | Who, and what changes |
+| 6 · Boxes | padding, border, margin, flex | Everything is a box |
+| 7 · JavaScript | `let`, `for`, events | Find, listen, change |
+| 8 · Input | `<input>`, `.value` | Read, check, answer |
+
+Three languages, three jobs: **HTML** says what is there, **CSS** says how it looks, **JavaScript** says what it does.
+
+## This week's lab
+
+[Lab 10: Your First Web Page](/labs/lab-10) is short, about 40 minutes. You build a small page about yourself: a heading, a picture, a list and a link (HTML), a few colours and a card (CSS), and one button that does something (JavaScript). There is a live box on the lab page to try things first.
+
+Next week: how the Internet carries your page, and how to keep things safe on it.

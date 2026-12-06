@@ -39,8 +39,10 @@ def main():
     a = ap.parse_args()
     n, title, due_s = lab_meta(a.slug)
     due = datetime.strptime(due_s, "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
-    raw = subprocess.run(["gh", "api", f"repos/{ORG}/classroom50/contents/{CLS}/scores.json", "--jq", ".content"], capture_output=True, text=True, check=True).stdout
-    entries = json.loads(base64.b64decode(raw))["assignments"][a.slug]["entries"]
+    # the raw media type works for any size (the JSON "content" field is empty once the file passes 1 MB)
+    raw = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw", f"repos/{ORG}/classroom50/contents/{CLS}/scores.json"],
+                         capture_output=True, text=True, check=True).stdout
+    entries = json.loads(raw)["assignments"][a.slug]["entries"]
     by_user = {e["owner"].lower(): e for e in entries}
     roster = sorted(csv.DictReader(open(ROOT / "private" / "roster" / "ymt113-roster.csv", encoding="utf-8")), key=lambda r: r["email"])
     parts = []

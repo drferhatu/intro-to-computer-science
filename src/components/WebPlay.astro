@@ -1,0 +1,116 @@
+---
+/**
+ * A live web box: edit HTML, CSS and JavaScript, see the page underneath at once.
+ * The page runs in a sandboxed iframe (scripts allowed, no access to this site).
+ * console.log and errors of the page are shown in a small console under the preview.
+ *
+ *   <WebPlay html={`<h1>Hello</h1>`} css={`h1 { color: teal; }`} js={`console.log("hi")`} />
+ *
+ * Only the tabs that were given are shown. If `html` is a whole document (contains <html), it is used as it is.
+ */
+interface Props { html?: string; css?: string; js?: string; title?: string; }
+const { html = '', css, js, title = 'your page' } = Astro.props;
+const tabs = [
+  { key: 'html', label: 'HTML', code: html.trim() },
+  ...(css !== undefined ? [{ key: 'css', label: 'CSS', code: css.trim() }] : []),
+  ...(js !== undefined ? [{ key: 'js', label: 'JavaScript', code: js.trim() }] : []),
+];
+const rows = (code: string) => Math.min(16, Math.max(3, code.split('\n').length));
+---
+<div class="webplay not-prose my-5 overflow-hidden rounded-xl border border-line-2 bg-card shadow-soft" data-webplay>
+  <div class="flex flex-wrap items-center gap-1 border-b border-line bg-paper-2 px-2 py-1.5">
+    {tabs.map((t, i) => (
+      <button type="button" data-wtab={t.key} aria-selected={i === 0 ? 'true' : 'false'}
+        class="rounded-md px-2.5 py-1 font-mono text-[12px] text-ink-2 hover:text-ink aria-selected:bg-card aria-selected:text-ink aria-selected:shadow-soft">{t.label}</button>
+    ))}
+    <span class="ml-auto flex items-center gap-1">
+      <span class="hidden font-mono text-[11px] text-ink-3 sm:inline">live · edit and watch</span>
+      <button type="button" data-wreset title="Put the code back as it was" class="rounded-md border border-line-2 bg-card px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:border-ink hover:text-ink">reset</button>
+    </span>
+  </div>
+  {tabs.map((t, i) => (
+    <textarea data-wcode={t.key} data-original={t.code} spellcheck="false" autocapitalize="off" autocomplete="off" rows={rows(t.code)}
+      class:list={['block w-full resize-y border-0 bg-[var(--code-bg)] px-4 py-3 font-mono text-[13.5px] leading-relaxed text-ink outline-none focus:ring-0', i !== 0 && 'hidden']}>{t.code}</textarea>
+  ))}
+  <div class="flex items-center justify-between border-y border-line bg-paper-2 px-3 py-1">
+    <span class="font-mono text-[11px] font-medium text-ink-3">▢ {title}</span>
+    <span class="font-mono text-[11px] text-ink-3">what the browser shows</span>
+  </div>
+  <iframe data-wframe title={title} sandbox="allow-scripts allow-modals allow-forms" class="block w-full border-0 bg-white" style="height:120px"></iframe>
+  <div data-wconsole class="hidden max-h-40 overflow-auto border-t border-line bg-[var(--code-bg)] px-4 py-2 font-mono text-[12.5px] leading-relaxed text-ink-2"></div>
+</div>
+
+<script>
+  let counter = 0;
+  const esc = (v: unknown) => String(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+
+  // injected into every preview: report console output, errors and the page height to the parent
+  const bridge = (id: string) => `<script>(function(){
+    var send=function(t,d){parent.postMessage({__webplay:"${id}",type:t,data:d},"*")};
+    var fmt=function(a){return Array.prototype.map.call(a,function(x){try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")};
+    ["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){send(k==="error"?"error":"log",fmt(arguments));o.apply(console,arguments)}});
+    window.addEventListener("error",function(e){send("error",e.message+(e.lineno?" (line "+e.lineno+")":""))});
+    var h=function(){send("height",document.documentElement.scrollHeight)};
+    window.addEventListener("load",h);new ResizeObserver(h).observe(document.documentElement);
+  })();<\/script>`;
+
+  function build(id: string, html: string, css: string, js: string) {
+    const safeJs = js.replace(/<\/script/gi, '<\\/script');
+    if (/<html[\s>]/i.test(html)) {
+      const withBridge = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + bridge(id)) : bridge(id) + html;
+      return withBridge + (css ? `<style>${css}</style>` : '') + (js ? `<script>${safeJs}<\/script>` : '');
+    }
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${bridge(id)}
+<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:14px;color:#1b1f24;line-height:1.5}img{max-width:100%}</style>
+<style>${css}</style></head><body>
+${html}
+<script>${safeJs}<\/script></body></html>`;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-webplay]').forEach((box) => {
+    if (box.dataset.bound) return;
+    box.dataset.bound = '1';
+    const id = 'w' + ++counter;
+    const frame = box.querySelector<HTMLIFrameElement>('[data-wframe]')!;
+    const cons = box.querySelector<HTMLElement>('[data-wconsole]')!;
+    const areas = [...box.querySelectorAll<HTMLTextAreaElement>('[data-wcode]')];
+    const code = (k: string) => areas.find((a) => a.dataset.wcode === k)?.value ?? '';
+
+    const render = () => {
+      cons.innerHTML = '';
+      cons.classList.add('hidden');
+      frame.srcdoc = build(id, code('html'), code('css'), code('js'));
+    };
+
+    window.addEventListener('message', (e) => {
+      const m = e.data;
+      if (!m || m.__webplay !== id || e.source !== frame.contentWindow) return;
+      if (m.type === 'height') {
+        frame.style.height = Math.min(560, Math.max(60, Number(m.data) + 4)) + 'px';
+      } else {
+        cons.classList.remove('hidden');
+        cons.insertAdjacentHTML('beforeend', `<div class="${m.type === 'error' ? 'text-false' : ''}"><span class="select-none text-ink-3">${m.type === 'error' ? '✗' : '›'} </span>${esc(m.data)}</div>`);
+        cons.scrollTop = cons.scrollHeight;
+      }
+    });
+
+    let timer: number | undefined;
+    areas.forEach((a) => {
+      a.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(render, 350); });
+      a.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') { e.preventDefault(); a.setRangeText('  ', a.selectionStart, a.selectionEnd, 'end'); }
+      });
+    });
+    box.querySelectorAll<HTMLButtonElement>('[data-wtab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        box.querySelectorAll('[data-wtab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        areas.forEach((a) => a.classList.toggle('hidden', a.dataset.wcode !== tab.dataset.wtab));
+      });
+    });
+    box.querySelector('[data-wreset]')!.addEventListener('click', () => {
+      areas.forEach((a) => (a.value = a.dataset.original ?? ''));
+      render();
+    });
+    render();
+  });
+</script>

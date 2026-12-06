@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Toc from '@/components/Toc.astro';
 import Terminal from '@/components/Terminal.astro';
 import SqlPlay from '@/components/SqlPlay.astro';
+import WebPlay from '@/components/WebPlay.astro';
 import Step from '@/components/Step.astro';
 import NotebookEmbed from '@/components/NotebookEmbed.astro';
 import BitPlayground from '@/components/BitPlayground.astro';
@@ -60,7 +61,7 @@ const repo = templateMode ? `YOUR-USERNAME/${course.classroom.slug}-${d.assignme
 
   <div class="wrap grid grid-cols-1 gap-12 py-12 lg:grid-cols-[1fr_250px]">
     <article class="prose-lesson min-w-0 max-w-3xl" data-reading-progress>
-      <Content components={{ Terminal, Step, NotebookEmbed, BitPlayground, SqlPlay }} />
+      <Content components={{ Terminal, Step, NotebookEmbed, BitPlayground, SqlPlay, WebPlay }} />
 
       <nav aria-label="Lab navigation" class="not-prose mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
         {prev ? <a href={labHref(prev.id)} class="card p-5 hover:border-ink"><span class="eyebrow">← Previous lab</span><span class="mt-1 block font-semibold text-ink">Lab {prev.data.lab}: {prev.data.title}</span></a> : <a href={href('/labs')} class="rounded-2xl border border-dashed border-line p-5 text-ink-3">← All labs</a>}

@@ -1,0 +1,5 @@
+[
+  { "name": "Part A · index.html",  "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_a_html.py", "timeout": 120, "points": 4 },
+  { "name": "Part B · style.css",   "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_b_css.py",  "timeout": 120, "points": 3 },
+  { "name": "Part C · script.js",   "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_c_js.py",   "timeout": 120, "points": 3 }
+]

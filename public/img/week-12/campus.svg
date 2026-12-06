@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="A drawing of hills, a river and a rising sun">
+  <rect width="320" height="180" fill="#dff1f7"/>
+  <circle cx="240" cy="62" r="26" fill="#f6b24a"/>
+  <path d="M0 120 Q60 70 120 112 T240 100 T320 108 V180 H0Z" fill="#7fb39a"/>
+  <path d="M0 140 Q80 110 160 138 T320 128 V180 H0Z" fill="#4f8f7a"/>
+  <path d="M0 160 Q90 146 170 160 T320 152 V180 H0Z" fill="#3f7fb5"/>
+</svg>
