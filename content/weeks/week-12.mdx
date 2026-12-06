@@ -41,6 +41,8 @@ resources:
 tags: ["HTML", "CSS", "JavaScript", "tag", "attribute", "selector", "class", "box model", "flexbox", "event", "DOM"]
 ---
 
+{/* MDX removes two leading spaces from every line inside a prop. Code in the WebPlay boxes below is therefore indented two spaces more than it should appear. */}
+
 ## How this page works
 
 Every box below is live. The top half is code. The bottom half is the page that the browser makes from it. **Change the code and the page changes at once.** The **reset** button puts the code back.
@@ -106,12 +108,12 @@ Try it: change the text in the heading. Change `<h1>` and `</h1>` to `<h2>`. Rem
 <WebPlay html={`<p>Visit <a href="https://www.firat.edu.tr">the university</a>.</p>
 
 <img src="https://drferhatu.github.io/intro-to-computer-science/img/week-12/campus.svg"
-     alt="A drawing of hills, a river and a rising sun" width="200">
+       alt="A drawing of hills, a river and a rising sun" width="200">
 
 <ul>
-  <li>HTML</li>
-  <li>CSS</li>
-  <li>JavaScript</li>
+    <li>HTML</li>
+    <li>CSS</li>
+    <li>JavaScript</li>
 </ul>`} />
 
 - `<a href="…">` is a link. `href` says where it goes.
@@ -128,14 +130,14 @@ Notice that `<img>` has no closing tag. It has no content to wrap.
 
 <WebPlay title="my-page.html" html={`<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>My first page</title>
-  </head>
-  <body>
-    <h1>Hello, web</h1>
-    <p>This is a complete page.</p>
-  </body>
+    <head>
+      <meta charset="utf-8">
+      <title>My first page</title>
+    </head>
+    <body>
+      <h1>Hello, web</h1>
+      <p>This is a complete page.</p>
+    </body>
 </html>`} />
 
 Read it from the outside in:
@@ -174,17 +176,17 @@ Click the **CSS** tab in this box and change the colours.
 <p>Lentil soup</p>
 <p class="special">Chef's special: Harput köfte</p>
 <p>Rice pudding</p>`} css={`h1 {
-  color: teal;
-  font-family: Georgia, serif;
+    color: teal;
+    font-family: Georgia, serif;
 }
 
 p {
-  font-size: 18px;
+    font-size: 18px;
 }
 
 .special {
-  color: white;
-  background-color: crimson;
+    color: white;
+    background-color: crimson;
 }`} />
 
 Look at the third rule. It starts with a dot: `.special`. It applies only to tags that say `class="special"` in the HTML. A **class** is a name you give to some elements so that you can style just those.
@@ -210,10 +212,10 @@ Look at the third rule. It starts with a dot: `.special`. It applies only to tag
 <WebPlay html={`<div class="card">Soup · 60 TL</div>
 <div class="card">Köfte · 220 TL</div>
 <div class="card">Pudding · 80 TL</div>`} css={`.card {
-  padding: 12px;
-  border: 2px solid teal;
-  margin: 8px;
-  border-radius: 10px;
+    padding: 12px;
+    border: 2px solid teal;
+    margin: 8px;
+    border-radius: 10px;
 }`} />
 
 `<div>` is a tag with no meaning of its own: a plain box, used to group things. Try `padding: 30px`. Try `margin: 0`. Try `border-radius: 0`.
@@ -221,18 +223,18 @@ Look at the third rule. It starts with a dot: `.special`. It applies only to tag
 The three cards sit under each other. To put them **in a row**, wrap them in one outer box and tell that box to line up its children:
 
 <WebPlay html={`<div class="row">
-  <div class="card">Soup · 60 TL</div>
-  <div class="card">Köfte · 220 TL</div>
-  <div class="card">Pudding · 80 TL</div>
+    <div class="card">Soup · 60 TL</div>
+    <div class="card">Köfte · 220 TL</div>
+    <div class="card">Pudding · 80 TL</div>
 </div>`} css={`.row {
-  display: flex;
-  gap: 10px;
+    display: flex;
+    gap: 10px;
 }
 
 .card {
-  padding: 12px;
-  border: 2px solid teal;
-  border-radius: 10px;
+    padding: 12px;
+    border: 2px solid teal;
+    border-radius: 10px;
 }`} />
 
 `display: flex` is called **flexbox**. One line, and the children stand side by side. The product cards of every online shop are made this way.
@@ -248,13 +250,13 @@ Click the **JavaScript** tab. `console.log` prints, like `printf`. Its output ap
 <WebPlay html={`<p>Open the JavaScript tab.</p>`} js={`let total = 0;
 
 for (let i = 1; i <= 5; i++) {
-  total = total + i;
+    total = total + i;
 }
 
 if (total > 10) {
-  console.log("The total is big: " + total);
+    console.log("The total is big: " + total);
 } else {
-  console.log("The total is small: " + total);
+    console.log("The total is small: " + total);
 }`} />
 
 That `for` loop is C, almost letter for letter. `let` makes a variable; you do not write its type, as in Python.
@@ -270,8 +272,8 @@ const button = document.querySelector("#like");
 const text = document.querySelector("#count");
 
 button.addEventListener("click", function () {
-  likes = likes + 1;
-  text.textContent = likes + " likes";
+    likes = likes + 1;
+    text.textContent = likes + " likes";
 });`} />
 
 Press the button a few times. Then read the code, three steps:
@@ -293,25 +295,25 @@ Find, listen, change. Every like button, every menu that opens, every "add to ba
 <WebPlay html={`<input id="name" placeholder="Your name">
 <button id="go">Say hello</button>
 <p id="answer"></p>`} css={`input, button {
-  font-size: 16px;
-  padding: 6px 10px;
+    font-size: 16px;
+    padding: 6px 10px;
 }
 
 #answer {
-  font-size: 20px;
-  color: teal;
+    font-size: 20px;
+    color: teal;
 }`} js={`const input = document.querySelector("#name");
 const button = document.querySelector("#go");
 const answer = document.querySelector("#answer");
 
 button.addEventListener("click", function () {
-  const name = input.value;
+    const name = input.value;
 
-  if (name === "") {
-    answer.textContent = "Please type your name first.";
-  } else {
-    answer.textContent = "Hello, " + name + "!";
-  }
+    if (name === "") {
+      answer.textContent = "Please type your name first.";
+    } else {
+      answer.textContent = "Hello, " + name + "!";
+    }
 });`} />
 
 Type your name and press the button. Then press it with the box empty.
@@ -328,10 +330,10 @@ One more, because you use it every night. A dark mode switch is one line of Java
 
 <WebPlay html={`<button id="switch">🌙 Dark mode</button>
 <p>Press the button. Press it again.</p>`} css={`body.dark {
-  background-color: #1b1f24;
-  color: white;
+    background-color: #1b1f24;
+    color: white;
 }`} js={`document.querySelector("#switch").addEventListener("click", function () {
-  document.body.classList.toggle("dark");
+    document.body.classList.toggle("dark");
 });`} />
 
 The JavaScript only adds or removes the class `dark` on the body. The CSS decides what `dark` looks like. Each language does its own job.

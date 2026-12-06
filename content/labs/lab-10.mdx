@@ -14,6 +14,8 @@ files: ["index.html", "style.css", "script.js"]
 topics: ["HTML", "tags", "attributes", "CSS", "class", "JavaScript", "event"]
 ---
 
+{/* MDX removes two leading spaces from every line inside a prop. Code in the WebPlay boxes below is therefore indented two spaces more than it should appear. */}
+
 ## Goal
 
 You build a small page about yourself. Three files, three jobs, as in the [week 12 page](/weeks/week-12):
@@ -34,24 +36,24 @@ It is your page. The checks only look for the pieces; what you write and which c
 A live box with all three languages. Nothing here is saved; it is for experiments.
 
 <WebPlay title="playground" html={`<div class="card">
-  <h1>Your name</h1>
-  <p>One sentence about you.</p>
-  <button id="hello">Say hello</button>
-  <p id="message"></p>
+    <h1>Your name</h1>
+    <p>One sentence about you.</p>
+    <button id="hello">Say hello</button>
+    <p id="message"></p>
 </div>`} css={`body {
-  background-color: #f3f6f4;
-  font-family: system-ui, sans-serif;
+    background-color: #f3f6f4;
+    font-family: system-ui, sans-serif;
 }
 
 .card {
-  padding: 20px;
-  border: 2px solid teal;
-  border-radius: 12px;
+    padding: 20px;
+    border: 2px solid teal;
+    border-radius: 12px;
 }`} js={`const button = document.querySelector("#hello");
 const message = document.querySelector("#message");
 
 button.addEventListener("click", function () {
-  message.textContent = "Hello!";
+    message.textContent = "Hello!";
 });`} />
 
 ## Steps
