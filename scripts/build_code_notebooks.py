@@ -29,7 +29,7 @@ COURSE = json.loads((ROOT / "content" / "data" / "course.json").read_text(encodi
 SITE = "https://drferhatu.github.io/intro-to-computer-science"
 
 # import name → pip package, for what Colab does not preinstall
-PIP = {"cs50": "cs50", "cowsay": "cowsay", "qrcode": "qrcode[pil]", "dotenv": "python-dotenv"}
+PIP = {"cs50": "cs50", "cowsay": "cowsay", "qrcode": "qrcode[pil]", "dotenv": "python-dotenv", "cryptography": "cryptography"}
 
 # (week, file) → args: command-line arguments for the example run (forces "script" mode)
 #                 mode: "cell" | "script" (overrides the automatic choice)

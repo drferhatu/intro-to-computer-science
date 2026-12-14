@@ -7,6 +7,7 @@ import BitPlayground from '@/components/BitPlayground.astro';
 import Terminal from '@/components/Terminal.astro';
 import SqlPlay from '@/components/SqlPlay.astro';
 import WebPlay from '@/components/WebPlay.astro';
+import SecPlay from '@/components/SecPlay.astro';
 import Step from '@/components/Step.astro';
 import NotebookEmbed from '@/components/NotebookEmbed.astro';
 import CodeFiles from '@/components/CodeFiles.astro';
@@ -129,7 +130,7 @@ const cs50Links = d.cs50 ? [
         </section>
       )}
 
-      <Content components={{ BitPlayground, Terminal, Step, NotebookEmbed, CodeFiles, DsDiagram, SqlPlay, WebPlay }} />
+      <Content components={{ BitPlayground, Terminal, Step, NotebookEmbed, CodeFiles, DsDiagram, SqlPlay, WebPlay, SecPlay }} />
 
       {d.industry.length > 0 && (
         <section>

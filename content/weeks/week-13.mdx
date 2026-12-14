@@ -1,0 +1,339 @@
+---
+week: 13
+title: "Inside the Machine, Across the Internet, and Staying Safe"
+description: "Nine short capsules. What is inside a computer, how data crosses the world in packets, how names become addresses, what the padlock in your browser means, why websites must never store your password, and the one rule behind almost every security bug. Each capsule has a story from the real software industry."
+module: m5
+status: ready
+lab: lab-11
+reading: "Optional: CS50 Cybersecurity, lectures 0 and 1"
+cs50:
+  week: "cyber"
+  title: "CS50 Cybersecurity, lectures 0–1 (optional)"
+  notes: "https://cs50.harvard.edu/cybersecurity/"
+prep:
+  - "Nothing to install and nothing to watch."
+  - "Before class, turn on two-step verification (2FA) on your GitHub account: Settings → Password and authentication. It takes three minutes, and capsule 8 explains why it matters."
+objectives:
+  - "Name the three main parts of a computer, CPU, memory and storage, and say what each does."
+  - "Explain how data crosses the Internet in packets, with IP addresses and routers."
+  - "Explain what DNS does."
+  - "Say what TCP adds, and what a port is."
+  - "Explain what encryption does and what HTTPS protects."
+  - "Explain why passwords are stored as hashes, and what a salt is for."
+  - "Estimate how long a password resists guessing, and choose a strong one."
+  - "Recognize phishing and use two-step verification."
+  - "State the rule behind buffer overflows, SQL injection and cross-site scripting: never trust input."
+wow:
+  title: "A good website does not know your password. It could not tell you even if it wanted to."
+  text: "When you sign up, the site runs your password through a one-way function and stores only the result, a hash. At login it hashes what you type and compares. Nobody at the company can read your password, and a thief who steals the database gets only hashes. When a site emails you your old password, it has just told you it is doing this wrong."
+industry:
+  - { "t": "The cloud is other people's computers", "d": "Amazon, Microsoft and Google rent CPU, memory and disk by the second. Every app you use runs on the three parts of capsule 1, in a building you will never see." }
+  - { "t": "One wrong setting, six hours of silence", "d": "On October 4, 2021, a configuration mistake made Facebook's DNS servers unreachable. Facebook, Instagram and WhatsApp vanished from the Internet for about six hours, for more than three billion users." }
+  - { "t": "Passwords leak all the time", "d": "In 2012 LinkedIn lost 6.5 million password hashes, stored without salt; most were cracked within days. In 2009 RockYou lost 32 million passwords stored as plain text. Both are in every attacker's word list today." }
+  - { "t": "Security is part of every developer's job", "d": "Companies pay bug bounties, sometimes hundreds of thousands of dollars, to people who find the bugs of capsule 9 before attackers do. Code review, automatic updates and two-step verification are routine in every serious team." }
+resources:
+  - { "title": "CS50's Introduction to Cybersecurity", "url": "https://cs50.harvard.edu/cybersecurity/", "note": "Free and not technical. The best next step after this page." }
+  - { "title": "Have I Been Pwned", "url": "https://haveibeenpwned.com/", "note": "Type your email address and see in which leaks it appears." }
+  - { "title": "How HTTPS works (a comic)", "url": "https://howhttps.works/" }
+  - { "title": "Submarine Cable Map", "url": "https://www.submarinecablemap.com/", "note": "The real cables under the sea that carry the Internet." }
+  - { "title": "xkcd 936 · Password Strength", "url": "https://xkcd.com/936/", "note": "Why four random words beat one clever word." }
+tags: ["CPU", "RAM", "storage", "packet", "IP address", "router", "DNS", "TCP", "port", "encryption", "HTTPS", "hash", "salt", "password", "phishing", "2FA"]
+---
+
+## How this page works
+
+Nine capsules, in three groups:
+
+| Group | Capsules | The question |
+|---|---|---|
+| The machine | 1 | What is inside a computer? |
+| The Internet | 2, 3, 4 | How does my message reach the other side of the world? |
+| Security | 5, 6, 7, 8, 9 | How do we keep it safe? |
+
+Each capsule has the idea in plain words, an example from daily life, a story **from the industry**, and often a small program. Python programs have an **Open in Colab** button.
+
+## Capsule 1 · Inside the computer
+
+**The idea.** Every computer, your phone, your laptop, a server at Google, has the same three main parts:
+
+| Part | Its job | Speed | When the power goes off |
+|---|---|---|---|
+| **CPU** (processor) | does the work: runs the instructions of your program, one by one | billions of steps per second | — |
+| **Memory** (RAM) | holds what the running programs need **right now** | very fast | everything is lost |
+| **Storage** (SSD, hard disk) | keeps your files for later | about a thousand times slower than RAM | everything stays |
+
+**In real life.** A kitchen. The **cook** is the CPU: the only one who actually does anything. The **counter** is the memory: small, right at hand, and cleared at the end of the day. The **pantry** is the storage: large, slower to reach, and still full tomorrow morning.
+
+When you open a program, it is copied from the pantry to the counter. That is why a program "loads". When you save a file, it goes from the counter back to the pantry. That is why unsaved work is lost in a power cut.
+
+You have already used all three. Your variables, the stack and the heap of week 6, live in **memory**. Your `.c` files live in **storage**. And `./hello` was the **CPU** running your instructions.
+
+**From the industry.** A company does not buy computers for its app any more. It rents them, from Amazon (AWS), Microsoft (Azure) or Google Cloud, and pays for exactly these three things: how many CPUs, how much memory, how much storage, by the second. An engineer who knows that a program needs 8 GB of memory and not 64 saves real money every month. And when a server answers "out of memory", it is the counter of this capsule that is full.
+
+**In one sentence.** The CPU works, memory holds what is in use now, storage keeps things for later.
+
+## Capsule 2 · How data travels: packets and addresses
+
+**The idea.** The Internet is a huge number of computers connected by cables. When you send something, a photo, a message, it is not sent in one piece. It is cut into small pieces called **packets**. Each packet carries the **address** of where it is going. Machines called **routers** pass each packet on, one step closer each time.
+
+The address of a computer on the Internet is its **IP address**: four numbers from 0 to 255, such as `193.255.124.235`.
+
+**In real life.** You want to send a 500-page book, but the post office only takes postcards. So you tear the book apart, write one page on each postcard, and write the address and the page number on every card. The cards may travel by different roads and arrive in the wrong order. With the page numbers, the receiver puts the book together again.
+
+Each post office on the way is a **router**. It does not know the whole route. It only knows: "for this address, the next stop is that way."
+
+Why four numbers from 0 to 255? Because each is one **byte**, eight bits, exactly as in week 2. Four bytes are 32 bits, so there are about 4.3 billion addresses. The world has more devices than that, which is why a newer, longer address format (IPv6) is slowly replacing it.
+
+**From the industry.** The "cloud" is not in the sky. Almost all traffic between continents goes through **cables on the sea floor**, about as thick as a garden hose; the [map](https://www.submarinecablemap.com/) is worth a look. Distance costs time, so big companies move the data closer to you. Netflix puts its own servers, full of films, inside the buildings of Internet providers around the world. When you press play in Elazığ, the film usually comes from a machine in Türkiye, not from America. This is called a **CDN**, a content delivery network.
+
+**In one sentence.** Data travels in small addressed packets, passed along by routers.
+
+## Capsule 3 · Names for numbers: DNS
+
+**The idea.** Computers find each other by IP address. People remember names. **DNS** (the Domain Name System) translates a name like `github.com` into an IP address. Your computer asks DNS before every connection, and you never notice.
+
+**In real life.** The contacts in your phone. You tap "Mum". The phone looks up the number and calls it. You do not know the number by heart, and you do not need to.
+
+<CodeFiles dir="week-13" files={["lookup.py"]} />
+
+<Terminal lines={['python lookup.py']} out={`firat.edu.tr     → 193.255.124.235
+github.com       → 140.82.121.3
+google.com       → 172.217.23.142
+wikipedia.org    → 185.15.58.224`} />
+
+Your numbers may be different. Large sites have many servers, and DNS gives you one that is near you.
+
+**From the industry.** On October 4, 2021, engineers at Facebook made a mistake in a network setting. The result: Facebook's DNS servers could no longer be reached. The names `facebook.com`, `instagram.com` and `whatsapp.com` stopped pointing anywhere. For about **six hours**, more than three billion people could not use them. The servers themselves were fine and running. Nobody could find them. Even the employees' door badges stopped working, because the door system used the same network.
+
+One wrong setting in the phone book, and the largest social network on Earth disappears.
+
+**In one sentence.** DNS is the Internet's phone book: it turns names into IP addresses.
+
+## Capsule 4 · Nothing gets lost: TCP and ports
+
+**The idea.** Packets can get lost, or arrive in the wrong order. A set of rules called **TCP** fixes that. It numbers the packets, the receiver confirms what arrived, and anything missing is sent again. Your program does not see any of this. It just gets the complete data, in the right order.
+
+One computer runs many programs that use the network. So an address has a second part, the **port**: a number that says which program the data is for.
+
+**In real life.** The IP address is the address of an apartment building. The port is the flat number. The postman needs both.
+
+| Port | Who lives there |
+|---|---|
+| 80 | web pages (HTTP) |
+| 443 | secure web pages (HTTPS) |
+| 22 | remote login for developers (SSH) |
+
+When your browser opens `https://example.com`, it asks DNS for the address, connects to port 443 at that address, and sends the request you saw last week. Here is one request from Python, with what comes back:
+
+<CodeFiles dir="week-13" files={["fetch.py"]} />
+
+<Terminal lines={['python fetch.py']} out={`status:       200
+server:       cloudflare
+content type: text/html; charset=utf-8
+size:         577 characters
+page title:   Example Domain`} />
+
+Status `200` is "here it is", as last week. `server: cloudflare` tells you which company's machine answered: a CDN, from capsule 2.
+
+**From the industry.** Sending again costs time. For a web page or a bank transfer, every byte must be right, so they use TCP. For a video call or an online game, a late packet is useless: nobody wants to hear a word from two seconds ago. Those use a simpler set of rules, **UDP**, that never sends again. That is why a bad connection makes a call sound broken, but never makes a downloaded file wrong. Engineers choose between the two for every product they build.
+
+**In one sentence.** TCP makes sure everything arrives in order, and a port says which program it is for.
+
+## Capsule 5 · The padlock: encryption and HTTPS
+
+**The idea.** Your packets pass through many routers that belong to strangers. Anyone on the way can read them, like a postcard. **Encryption** scrambles a message so that only someone with the right **key** can read it. Everyone else sees noise.
+
+**In real life.** A postcard and a locked box. The postman can read a postcard. He can carry a locked box, but he cannot open it.
+
+<CodeFiles dir="week-13" files={["secret.py"]} />
+
+<Terminal lines={['python secret.py']} out={`key:       C-1ow9v6MHwZJLX-sHjyOctIz-V2NHrfMF5IffVEiko=
+locked:    gAAAAABrH38K9QPpLzg6BKx-Jrxa5d7WBluk6iXVt-QodXll8SKWPJDtOYIv ...
+unlocked:  Meet me at the library at 5
+wrong key: cannot open`} />
+
+Your key and your locked text will be different every time: the key is random. This is the grown-up version of the Caesar cipher of Lab 3. Caesar had 25 possible keys, and you could try them all in a second. This key has more possibilities than there are atoms in the universe.
+
+But there is a puzzle. To send you a locked box, I must first give you the key. If I send the key over the Internet, a listener copies it. The solution is one of the most beautiful ideas in computer science, **public-key encryption**:
+
+- I make a **padlock** and a **key** that fits it.
+- I send **open padlocks** to everyone. They are not secret.
+- You put your message in a box, close my padlock on it, and send it. Closing needs no key.
+- Only I have the key. Only I can open it.
+
+The padlock is my **public key**. The key I keep is my **private key**.
+
+That is what the small padlock in your browser's address bar means. **HTTPS** is HTTP inside a locked box. The routers on the way can see which site you talk to, but not what you say.
+
+**From the industry.** Until about 2015 most of the web was sent as postcards. A certificate, the proof a site needs for HTTPS, cost money. Then a non-profit project, **Let's Encrypt**, started giving them away free and automatically. Today nearly all web traffic is encrypted, and browsers mark a site without HTTPS as "Not secure". WhatsApp goes one step further: messages are locked on your phone and opened only on your friend's phone, so even WhatsApp's own servers cannot read them. That is **end-to-end encryption**.
+
+> [!warning] The rule of professionals
+> Never invent your own encryption. Use a well-known library, as `secret.py` does. Home-made ciphers are broken in an afternoon; the famous ones have survived decades of attacks by the best people in the world.
+
+**In one sentence.** Encryption locks a message so that only the key holder can read it, and HTTPS does this for the web.
+
+## Capsule 6 · A website must not know your password
+
+**The idea.** Suppose a website keeps a table of user names and passwords. One day the table is stolen. Now the thief has every password, and since many people use the same password everywhere, also their email and their bank.
+
+So a careful website does not store passwords at all. It stores a **hash** of each password. A hash function turns any text into a fixed-length string of characters, and has three properties:
+
+1. The same text always gives the same hash.
+2. A tiny change in the text gives a completely different hash.
+3. It works **in one direction only**. From the hash, you cannot compute the text.
+
+**In real life.** A meat grinder. A piece of meat always becomes minced meat. You cannot turn minced meat back into the piece. Or a fingerprint: it identifies a person, and you cannot rebuild the person from it.
+
+Type in the box. Change one character and watch the whole hash change.
+
+<SecPlay kind="hash" value="123456" />
+
+The same in Python, with `hashlib`, which is part of Python:
+
+<CodeFiles dir="week-13" files={["digest.py"]} />
+
+<Terminal lines={['python digest.py']} out={`123456       → 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
+123457       → 54b688a517f7654563a6c64d945a3670880a4c602ec67a065bbebbcd2b22edd5
+Firat2026!   → 3f0919af190121aa5e99bdcb2a52d6ba13eb7fccdf07c4bdd2fcfc049f69000b
+Firat2026?   → be722f5a00b5a64e84e1a91fd657a41d8216c0aa7911f21ff129c993b3974e12
+64 64`} />
+
+`123456` and `123457` differ by one digit, and their hashes have nothing in common. And one letter or a thousand letters: the hash is always 64 characters.
+
+How does login work, then? When you sign up, the site stores the hash. When you log in, it hashes what you typed and compares the two hashes. It never needs the password itself.
+
+This is a different "hash" from the hash table of week 7, but the same family: a function that turns data into a number. There we wanted it fast and evenly spread. Here we want it impossible to reverse.
+
+**From the industry.** In 2009 the game company **RockYou** was broken into. It had stored 32 million passwords as plain text. That list is still used by attackers today as "the passwords people really choose". When a website sends you your forgotten password by email, it is making the same mistake. A correct site can only let you set a **new** one, because it does not know the old one.
+
+**In one sentence.** A site stores the hash of your password, never the password, and a hash cannot be turned back.
+
+## Capsule 7 · Guessing, and a pinch of salt
+
+**The idea.** If a hash cannot be reversed, how are stolen hashes "cracked"? By **guessing**. The attacker takes a list of common passwords, hashes each one, and compares the result with the stolen hashes. A match means the password is found. This is a **dictionary attack**.
+
+**In real life.** A thief with a stolen key ring and a street of doors. He does not understand locks. He just tries every key.
+
+<CodeFiles dir="week-13" files={["crack.py"]} />
+
+<Terminal lines={['python crack.py']} out={`ada    123456
+bora   qwerty
+cem    password
+deniz  ?`} />
+
+Three of four are cracked in less than a second. Deniz is safe, for one reason only: Deniz's password is not on the list.
+
+So how long does it take to try **everything**? Count the possibilities and divide by the speed. Type a password here. Not one of yours.
+
+<SecPlay kind="time" value="firat123" />
+
+Try `123456`. Try your first name. Try a short sentence with spaces. Length matters most: each extra character multiplies the work.
+
+<CodeFiles dir="week-13" files={["bruteforce.py"]} />
+
+<Terminal lines={['python bruteforce.py']} out={`digits only
+  length  6: 0.00 seconds
+  length  8: 0.01 seconds
+  length 10: 1.00 seconds
+  length 12: 2 minutes
+lowercase letters
+  length  6: 0.03 seconds
+  length  8: 20.88 seconds
+  length 10: 4 hours
+  length 12: 110 days
+letters and digits
+  length  6: 5.68 seconds
+  length  8: 6 hours
+  length 10: 3 years
+  length 12: 10,230 years
+all keyboard symbols
+  length  6: 1 minutes
+  length  8: 7 days
+  length 10: 171 years
+  length 12: 1,509,133 years`} />
+
+This is week 5 again: the number of possibilities grows **exponentially** with the length. An 8-digit number falls in a hundredth of a second. Twelve mixed characters hold for a million years.
+
+There is one more trick the attacker has. He can hash a list of a billion passwords **once**, keep the result, and use it against every stolen database forever. Websites stop this with **salt**: a short random text, different for every user, added to the password before hashing.
+
+<CodeFiles dir="week-13" files={["salt.py"]} />
+
+<Terminal lines={['python salt.py']} out={`ada   salt 8b5c48cf850e8bb2  hash d53c8c8baf3e8bb317dd8c6dc6ff7333...
+bora  salt 6de899c6ee596ba5  hash 47807095b10107dfe1ca686e8a44eb90...
+True
+False`} />
+
+Ada and Bora chose the same password, `123456`, and their hashes are different. The attacker's ready-made list is useless: he must start again for every single user. The salt is not secret. It is stored next to the hash. Its only job is to make every user a separate problem.
+
+**From the industry.** In 2012 **LinkedIn** lost 6.5 million password hashes. They were hashed, but **without salt**, and with a fast hash function. Most were cracked within days. Today professional systems use special functions for passwords, with names like **bcrypt** and **Argon2**. They add the salt for you, and they are **slow on purpose**: a tenth of a second per try. You do not notice that at login. An attacker with a billion guesses does.
+
+> [!tip] What this means for you
+> **Long beats clever.** Four random words are stronger than `P@ssw0rd!` and easier to remember. Use a **different** password for every site, so one leak does not open the others. Nobody can remember fifty passwords, so use a **password manager**: it invents and remembers them for you.
+
+**In one sentence.** Hashes are cracked by guessing; long passwords and salt make guessing hopeless.
+
+## Capsule 8 · The weakest part is a person
+
+**The idea.** Why break the lock if someone will open the door for you? Most attacks do not start with clever code. They start with a message that tricks a person into giving the password away. This is **phishing**.
+
+**In real life.** A call: "Hello, this is your bank. There is a problem with your account. Please tell me the code we just sent you." The bank never calls like that. The caller is the thief, and the code is the last thing he needs.
+
+How to recognize it:
+
+- **It is urgent.** "Your account will be closed in 24 hours."
+- **The address is almost right.** `g1thub.com`, `firat-edu.tr.login-check.com`. Read the address from the right: the real site is what stands just before the first single `/`.
+- **It asks for a secret.** A password, a code, a card number.
+
+The best defence is **two-step verification**, also called **2FA**. To log in you need two things: something you **know** (the password) and something you **have** (your phone, which shows a new six-digit code every thirty seconds). A thief who has your password still cannot get in.
+
+**In real life.** A bank card and its PIN. The card alone is useless. The PIN alone is useless.
+
+**From the industry.** In July 2020, attackers phoned employees of **Twitter**, pretended to be from the company's own IT department, and talked them into giving access. Within hours they were posting from the accounts of Barack Obama, Elon Musk, Bill Gates and Apple. No code was broken. People were. Microsoft has reported that two-step verification stops more than 99% of automated attacks on accounts. That is why GitHub now requires it from everyone who writes code there, including you.
+
+> [!try] Two things to do today
+> 1. Turn on two-step verification on GitHub and on your main email account. Your email is the key to everything else, because "forgot my password" goes there.
+> 2. Type your email address into [Have I Been Pwned](https://haveibeenpwned.com/). It shows in which known leaks your address appears. If there are any, change that password, everywhere you used it.
+
+**In one sentence.** Attackers trick people more often than they break code, and a second step stops most of them.
+
+## Capsule 9 · One rule: never trust input
+
+**The idea.** Look back at this semester. You have met the most famous security bugs in the world, one by one, without calling them that. They all have the same cause: **a program believed what it was given.**
+
+| Week | The bug | What the program trusted | A real case |
+|---|---|---|---|
+| 6 | **Buffer overflow**: reading or writing past the end of an array | "the input is as long as it says" | **Heartbleed**, 2014: a server was asked to send back 64 000 bytes of a message that was 1 byte long. It did, straight from its memory, with passwords and keys in it. About one in six secure websites was affected. |
+| 11 | **SQL injection**: user text becomes part of a command | "this text is only a name" | **TalkTalk**, 2015: the data of about 157 000 customers taken. |
+| 12 | **Cross-site scripting**: user text becomes part of a page | "this text is only a comment" | **MySpace**, 2005: one user put JavaScript in his profile. Everyone who looked at it became his friend, and passed it on. One million friends in a day. |
+| 13 | **Phishing**: a person follows instructions in a message | "this message is from my bank" | **Twitter**, 2020. |
+
+Different languages, different years, one mistake. And the defence is the same idea each time:
+
+- **Check** what comes in: its length, its type, its range. You did this in Lab 2, with a loop that asked again until the number was valid.
+- **Keep data and commands apart.** The `?` placeholder of week 11. `textContent` and not `innerHTML` in week 12.
+- **Give the least power** that is needed. A program that only reads should not be allowed to delete.
+- **Update.** Most break-ins use a hole that was already fixed, on a machine that was not updated. The **WannaCry** attack of 2017 stopped hospitals in Britain; the fix had been available for two months.
+
+**From the industry.** This is what security looks like in a working team. Every change to the code is read by a second person before it is accepted (**code review**). Automatic tools scan each change for known mistakes, the same idea as the checks on your lab pushes. Companies pay strangers, through **bug bounty** programs, to report holes: Google, Microsoft and Apple have paid single rewards of more than a hundred thousand dollars. And when something does go wrong, the team writes down what happened and what will change, without blaming a person. Security is not a product you buy. It is a habit of doubting input.
+
+**In one sentence.** Almost every security bug is a program trusting input; check it, separate it from commands, and stay updated.
+
+## All nine, in one table
+
+| Capsule | Remember |
+|---|---|
+| 1 · The machine | CPU works, memory holds now, storage keeps for later |
+| 2 · Packets | Small addressed pieces, passed on by routers |
+| 3 · DNS | The phone book: names to IP addresses |
+| 4 · TCP and ports | Everything arrives, in order; the port is the flat number |
+| 5 · Encryption | A locked box; HTTPS is the padlock |
+| 6 · Hashing | Store the hash, never the password |
+| 7 · Guessing and salt | Long passwords and salt make guessing hopeless |
+| 8 · People | Phishing tricks people; 2FA stops it |
+| 9 · The rule | Never trust input |
+
+## This week's lab
+
+[Lab 11: Hash, Crack, Defend](/labs/lab-11) is short, about 40 minutes, in Python. You write the three small programs of capsules 6 and 7 yourself: hash a password, crack a leaked list with a dictionary, and defend with salt. It is the last graded lab of the course.
+
+The next two weeks belong to your project: a workshop on December 21, and demo day on **December 28**.

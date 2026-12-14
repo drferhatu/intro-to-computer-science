@@ -1,0 +1,171 @@
+---
+lab: 11
+week: 13
+title: "Hash, Crack, Defend"
+description: "The last graded lab, about 40 minutes. Three small Python programs: hash a password, find the weak passwords in a leaked list with a dictionary attack, and defend with salt. You see for yourself why 123456 lasts one second and a long password lasts forever."
+assignment: lab11
+status: open
+acceptUrl: "https://classroom50.org/FiratUniversity-IJDP-SoftEng/introduction-to-computer-science/assignments/lab11/accept"
+due: "2026-12-18 23:59"
+duration: "40 min"
+points: 10
+language: "Python"
+files: ["hashes.py", "crack.py", "salted.py"]
+topics: ["hashing", "SHA-256", "dictionary attack", "salt", "modules"]
+---
+
+## Goal
+
+A careless website has been broken into. You play three roles, one after the other:
+
+| Part | You are | You write | Capsule | Points |
+|---|---|---|---|---|
+| A | the website | a function that hashes a password | 6 | 3 |
+| B | the attacker | a dictionary attack on the leaked hashes | 7 | 4 |
+| C | the engineer who fixes it | hashing with salt | 7 | 3 |
+
+About 30 lines of Python in total. The capsules are on the [week 13 page](/weeks/week-13).
+
+> [!warning] Invented users only
+> Every user and password in this lab is invented. You learn the attack to understand the defence. Trying to guess the password of a real person or a real service is a crime, in Türkiye and everywhere else.
+
+> [!note] You can start without the instructor
+> The lecture programs `digest.py`, `crack.py` and `salt.py` do almost the same things. Open them next to your files.
+
+## Steps
+
+<Step n={1} title="Accept Lab 11 and open it" time="3 min" id="accept">
+
+**Accept lab lab11** at the top of this page → **Accept assignment** → **Open repository** → **Code** → **Codespaces** → **Create codespace on main**. When the terminal shows `$`:
+
+<Terminal cmd="python3 check.py" out={`:( hashes.py: sha256("123456") is 8d969eef…, 64 hexadecimal characters
+    got ''
+:( hashes.py prompts 'Password: ' and prints the hash of what was typed
+    got ''
+:( crack.py: crack() returns the matching guess, or None when no guess matches
+    crack() should return the guess whose hash matches
+:( crack.py finds the five weak passwords: ada, cem, deniz, firat, gul
+    expected the line 'ada: 123456'; got []
+:( crack.py prints 'user: ?' for the strong passwords, keeps the order of the file, and ends with 'Cracked 5 of 8'
+    bora, elif and hakan are not in the word list; got []
+:( salted.py: hash_password is the hash of salt + password; the same password with two salts gives two hashes
+    hash the salt followed by the password
+:( salted.py: check() accepts the right password and rejects a wrong one or a wrong salt
+    the right password with the right salt must be accepted
+:( salted.py prints a new salt and hash every time, and says Correct or Wrong password
+    same password twice should end with Correct; got 'Password: salt: 8fae39aefb2845f6\\nhash: \\nAgain: Wrong password\\n'
+
+0/8 checks passed`} />
+
+| File | What it is |
+|---|---|
+| `hashes.py`, `crack.py`, `salted.py` | Parts A–C. The comment at the top of each file is the full task. |
+| `leaked.txt` | What the thieves took: eight lines of `user:hash`. |
+| `wordlist.txt` | Forty of the most common passwords in the world. |
+
+Open `leaked.txt` and look at it. This is what a stolen password table looks like. Can you tell anyone's password by looking? That is the point of hashing. In Part B you find five of the eight anyway.
+
+</Step>
+
+<Step n={2} title="Part A · hashes.py (3 points)" time="8 min" id="part-a">
+
+You are the website. Write the function that turns a password into its hash.
+
+<Terminal lines={['python hashes.py']} out={`Password: 123456
+8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92`} />
+
+Two `TODO`s:
+
+1. **`sha256(text)`**: one line, from the lecture's `digest.py`: `return hashlib.sha256(text.encode()).hexdigest()`. The `.encode()` turns the text into bytes, and `.hexdigest()` gives the 64 characters.
+2. **`main`**: print `sha256(password)`.
+
+Try `123456` and then `123457`. One digit changed; compare the two hashes.
+
+</Step>
+
+<Step n={3} title="Part B · crack.py (4 points)" time="18 min" id="part-b">
+
+You are the attacker. You cannot reverse a hash. But you can hash forty common passwords and compare.
+
+<Terminal lines={['python crack.py']} out={`ada: 123456
+bora: ?
+cem: galatasaray
+deniz: hello123
+elif: ?
+firat: elazig
+gul: qwerty123
+hakan: ?
+Cracked 5 of 8`} />
+
+The file imports your `sha256` from Part A, so finish Part A first. Three `TODO`s:
+
+1. **`crack(stolen_hash, guesses)`**: a loop over `guesses`. If `sha256(guess) == stolen_hash`, return `guess`. After the loop, return `None`.
+2. **In `main`**, for each user: call `crack`. If the answer is `None`, print `user: ?`. Otherwise print `user: password` and add 1 to `cracked`. Use an f-string: `print(f"{user}: {password}")`.
+3. **At the end**: `print(f"Cracked {cracked} of {total}")`.
+
+Five of eight fall in a blink. Look at which three survive. Open `wordlist.txt` and see why: their passwords are simply not on the list. That is the whole secret of a good password.
+
+</Step>
+
+<Step n={4} title="Part C · salted.py (3 points)" time="10 min" id="part-c">
+
+You are the engineer who repairs the website. From now on, every password gets a random **salt** before it is hashed.
+
+<Terminal lines={['python salted.py']} out={`Password: 123456
+salt: 3f9c2a7b1d4e8a60
+hash: f7dd953877201a3d81525ea2de7fc6272ef1032e103ff049ca84f2af6145d24b
+Again: 123456
+Correct`} />
+
+Your salt and hash will be different, every time. Two `TODO`s, one line each:
+
+1. **`hash_password(password, salt)`**: `return sha256(salt + password)`. The salt goes first.
+2. **`check(password, salt, stored)`**: hash the password with the same salt and compare with `stored`: `return hash_password(password, salt) == stored`.
+
+Run it twice with the same password. The two hashes are different, because the salts are different. An attacker's ready-made list of hashes is now useless, and he must attack each user separately.
+
+</Step>
+
+<Step n={5} title="Submit" time="2 min" id="submit">
+
+<Terminal lines={['python3 check.py', 'git add -A', 'git commit -m "Lab 11"', 'git push']} />
+
+Your score appears under **Releases** about a minute later. Push before **Friday, December 18, 23:59**. Late pushes lose 10% per day for up to five days.
+
+</Step>
+
+## How to submit
+
+> [!note] The short version
+> 1. Accept Lab 11 on Classroom 50 (orange button), open the repository in Codespaces.
+> 2. Fill in the `# TODO` lines in `hashes.py`, `crack.py`, `salted.py`, in that order. Run `python3 check.py`.
+> 3. `git add -A && git commit -m "Lab 11" && git push` before **Friday, December 18, 23:59**.
+
+Points: hashes 3, crack 4, salted 3. Parts B and C use your Part A. The other ways to work and to submit are the same as in [Lab 2](/labs/lab-02#other-ways-to-work-and-submit); this lab needs only Python 3.
+
+## Challenges (optional, not graded)
+
+1. **A bigger dictionary.** Add twenty passwords of your own to `wordlist.txt`. Does anyone else fall?
+2. **Numbers at the end.** People add a year: `galatasaray1905`. For every word in the list, also try the word followed by each number from 0 to 99. How many guesses is that now, and does it crack anyone?
+3. **Attack the salted version.** Write the attack for salted hashes: for each user, hash `salt + guess`. It still works on weak passwords. Explain in one sentence what salt protects against, and what it does not.
+4. **How slow is slow?** Time one million calls of `sha256` with `time.perf_counter()`. Then imagine a function that takes a tenth of a second per call, like bcrypt. How long would the same million guesses take?
+
+## Troubleshooting
+
+> [!note] `TypeError: Strings must be encoded before hashing`
+> You passed text to `hashlib.sha256`. It wants bytes: `text.encode()`.
+
+> [!note] The hash is very short or looks like `<sha256 ... object>`
+> You forgot `.hexdigest()` at the end.
+
+> [!note] Every user prints `?`
+> `crack` still returns `None` every time, or `sha256` from Part A still returns an empty string. Run `python hashes.py` first.
+
+> [!note] `ImportError: cannot import name 'sha256'`
+> `hashes.py` has a syntax error, or the function was renamed. Run `python hashes.py` and read the message.
+
+> [!note] Part C always says "Wrong password"
+> In `hash_password`, the order matters: `salt + password`, the same in both places.
+
+> [!note] `git push` is rejected
+> Classroom 50 added a commit to your repository. Run `git pull`, then `git push` again.

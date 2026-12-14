@@ -1,0 +1,5 @@
+[
+  { "name": "Part A · hashes.py", "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_a_hashes.py", "timeout": 120, "points": 3 },
+  { "name": "Part B · crack.py",  "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_b_crack.py",  "timeout": 120, "points": 4 },
+  { "name": "Part C · salted.py", "type": "python", "setup": "python3 -m pip install -q -r requirements.txt", "run": "python3 -m pytest -q tests/test_c_salted.py", "timeout": 120, "points": 3 }
+]

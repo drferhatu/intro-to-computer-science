@@ -1,0 +1,80 @@
+---
+/**
+ * Two small live tools for the security week. Everything runs in the browser; nothing that is typed is sent anywhere.
+ *   <SecPlay kind="hash" value="123456" />   type a text, see its SHA-256 at once
+ *   <SecPlay kind="time" value="firat123" /> type a password, see how long trying every possibility would take
+ */
+interface Props { kind: 'hash' | 'time'; value?: string; }
+const { kind, value = '' } = Astro.props;
+const label = kind === 'hash' ? 'sha-256 · live' : 'how long to crack? · live';
+---
+<div class="not-prose my-5 overflow-hidden rounded-xl border border-line-2 bg-card shadow-soft" data-secplay={kind}>
+  <div class="flex items-center justify-between border-b border-line bg-paper-2 px-3 py-1.5">
+    <span class="font-mono text-[11px] font-medium text-ink-3">&gt;_ {label}</span>
+    <span class="font-mono text-[11px] text-ink-3">nothing you type leaves your browser</span>
+  </div>
+  <div class="px-4 py-3">
+    <input type="text" value={value} spellcheck="false" autocapitalize="off" autocomplete="off" placeholder={kind === 'hash' ? 'type any text' : 'type a password (not a real one of yours)'}
+      class="block w-full rounded-md border border-line-2 bg-[var(--code-bg)] px-3 py-2 font-mono text-[14px] text-ink outline-none focus:border-ink" />
+    <div data-out class="mt-3 break-all font-mono text-[13px] leading-relaxed text-ink-2"></div>
+  </div>
+</div>
+
+<script>
+  const COMMON = ['123456', 'password', '123456789', '12345678', '12345', 'qwerty', '111111', '123123', 'abc123', 'password1',
+    'iloveyou', '1234567', '000000', 'qwerty123', 'admin', 'letmein', 'welcome', 'monkey', 'dragon', 'football',
+    'galatasaray', 'fenerbahce', 'besiktas', 'istanbul', 'ankara', '1q2w3e4r', 'sunshine', 'princess', 'asdfgh', 'zxcvbnm'];
+  const SPEED = 1e10;
+
+  function readable(seconds: number) {
+    if (seconds < 1) return 'less than a second';
+    const units: [string, number][] = [['years', 31_536_000], ['days', 86_400], ['hours', 3_600], ['minutes', 60], ['seconds', 1]];
+    for (const [unit, size] of units) {
+      if (seconds >= size) {
+        const n = seconds / size;
+        if (unit === 'years' && n > 1e9) return 'more than a billion years';
+        return Math.round(n).toLocaleString('en') + ' ' + unit;
+      }
+    }
+    return 'less than a second';
+  }
+
+  async function sha256(text: string) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-secplay]').forEach((box) => {
+    if (box.dataset.bound) return;
+    box.dataset.bound = '1';
+    const input = box.querySelector('input')!;
+    const out = box.querySelector<HTMLElement>('[data-out]')!;
+    const kind = box.dataset.secplay;
+
+    const update = async () => {
+      const text = input.value;
+      if (kind === 'hash') {
+        const hash = await sha256(text);
+        out.innerHTML = `<span class="text-ink-3">SHA-256 of ${text.length} character${text.length === 1 ? '' : 's'}:</span><br><span class="text-ink">${hash}</span>`;
+        return;
+      }
+      if (!text) { out.innerHTML = '<span class="text-ink-3">Type something.</span>'; return; }
+      let symbols = 0;
+      const kinds: string[] = [];
+      if (/[0-9]/.test(text)) { symbols += 10; kinds.push('digits'); }
+      if (/[a-zçğıöşü]/.test(text)) { symbols += 26; kinds.push('lowercase'); }
+      if (/[A-ZÇĞİÖŞÜ]/.test(text)) { symbols += 26; kinds.push('uppercase'); }
+      if (/[^0-9a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(text)) { symbols += 32; kinds.push('symbols'); }
+      const possibilities = Math.pow(symbols, text.length);
+      const time = readable(possibilities / SPEED);
+      const common = COMMON.includes(text.toLowerCase());
+      out.innerHTML =
+        `<span class="text-ink-3">length</span> <span class="text-ink">${text.length}</span> · <span class="text-ink-3">uses</span> <span class="text-ink">${kinds.join(', ')}</span> <span class="text-ink-3">(${symbols} possible characters)</span><br>` +
+        `<span class="text-ink-3">possibilities:</span> <span class="text-ink">${symbols}<sup>${text.length}</sup> ≈ ${possibilities.toExponential(1)}</span><br>` +
+        `<span class="text-ink-3">trying all of them at ten billion per second:</span> <span class="${possibilities / SPEED < 86_400 ? 'text-false' : 'text-true'} font-semibold">${time}</span>` +
+        (common ? `<br><span class="text-false font-semibold">This is one of the most common passwords in the world. An attacker tries it first: cracked at once.</span>` : '');
+    };
+    input.addEventListener('input', update);
+    update();
+  });
+</script>
