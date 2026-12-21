@@ -81,7 +81,8 @@ def main():
             for need in ["README.md", "tests"]:
                 if not (tdir / need).exists():
                     errors.append(f"template {tdir.name}: missing {need}")
-            if not (ROOT / "labs" / "autograders" / tdir.name / "tests.json").exists():
+            # the semester project has a template but no autograder: it is graded with the rubric
+            if tdir.name != "project" and not (ROOT / "labs" / "autograders" / tdir.name / "tests.json").exists():
                 errors.append(f"template {tdir.name}: missing labs/autograders/{tdir.name}/tests.json")
         elif fm.get("status") == "open":
             errors.append(f"{p.name}: status open but no template at labs/templates/{fm.get('assignment')}")

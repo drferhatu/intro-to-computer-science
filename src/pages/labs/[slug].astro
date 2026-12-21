@@ -36,7 +36,7 @@ const repo = templateMode ? `YOUR-USERNAME/${course.classroom.slug}-${d.assignme
           <div class="mt-6 flex flex-wrap gap-3">
             {templateMode
               ? <a href={createUrl} target="_blank" rel="noopener" class="btn-accent">Create your copy ↗</a>
-              : <a href={d.acceptUrl || course.classroom.web} target="_blank" rel="noopener" class="btn-accent">Accept lab {d.assignment} ↗</a>}
+              : <a href={d.acceptUrl || course.classroom.web} target="_blank" rel="noopener" class="btn-accent">{d.assignment === 'project' ? 'Open your project on Classroom 50 ↗' : `Accept lab ${d.assignment} ↗`}</a>}
             <a href="#steps" class="btn-ghost">Step-by-step ↓</a>
             {templateMode && <a href="#how-to-submit" class="btn-ghost">How to submit</a>}
           </div>
@@ -46,7 +46,7 @@ const repo = templateMode ? `YOUR-USERNAME/${course.classroom.slug}-${d.assignme
         {[
           ['week', `${d.week} · ${labWeekDate(lab)}`],
           ['due', formatDue(labDue(lab)) || 'see announcement'],
-          ['points', `${d.points} (autograded)`],
+          ['points', d.assignment === 'project' ? 'part of your project grade' : `${d.points} (autograded)`],
           ['time', d.duration],
         ].map(([k, v]) => (
           <div class="bg-card p-4"><dt class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-3">{k}</dt><dd class="mt-1 font-mono text-ink">{v}</dd></div>

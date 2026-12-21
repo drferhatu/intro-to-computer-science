@@ -1,0 +1,256 @@
+---
+lab: 12
+week: 14
+title: "Ship It"
+description: "The lab for your semester project. Seven steps on your own repository, one for each idea of week 14: a clean-clone test, messages that help, one automatic test, a five-minute user test with a classmate, a final README, a demo script, and the v1.0 tag. Finish them and you are ready for demo day."
+assignment: project
+status: open
+acceptUrl: "https://classroom50.org/FiratUniversity-IJDP-SoftEng/introduction-to-computer-science/assignments/project/accept"
+due: "2026-12-28 13:30"
+duration: "the lab slot + one hour at home"
+points: 0
+language: "your project's language"
+files: ["README.md", "docs/USER-TEST.md", "docs/DEMO.md", "your code"]
+topics: ["release", "usability", "error messages", "tests", "user testing", "branch", "tag", "demo"]
+---
+
+## Goal
+
+This lab has no new repository and no separate score. You work on **your project repository**, and every step is something the [project rubric](/project) rewards. When the seven steps are done, your project is ready for **demo day, Monday, December 28**.
+
+| Step | You do | Capsule | The rubric rewards it under |
+|---|---|---|---|
+| 1 | a clean-clone test | 8 | README and report |
+| 2 | messages that help | 1, 2, 3 | Correctness; Code quality |
+| 3 | one automatic test | 8 | Code quality and tests |
+| 4 | a five-minute user test | 5 | Demo and explanation |
+| 5 | the final README | 9 | README and report |
+| 6 | a demo script | 9 | Demo and explanation |
+| 7 | merge, tag `v1.0`, push | 7, 9 | Process |
+
+The capsules are on the [week 14 page](/weeks/week-14).
+
+> [!note] You can start without the instructor
+> Each step says exactly what to type or write. Do them in order, and **commit after every step**. Seven steps, at least seven commits: your commit history is part of the grade.
+
+> [!warning] Is your program not working yet?
+> Then that comes first. Go back to your **minimum scope** and make the smallest version run: one input, one correct output. A small program that works beats a large one that crashes (capsule 6). Tell the instructor today; do not wait for demo day.
+
+## Steps
+
+<Step n={1} title="Work on a branch" time="3 min" id="branch">
+
+All of today's changes go on a branch, as in a real team (capsule 7). Open your project (in Codespaces or on your own computer) and type:
+
+<Terminal lines={['git pull', 'git checkout -b release']} out={`Switched to a new branch 'release'`} />
+
+You are now on a branch called `release`. The `main` branch stays as it was until you merge, in step 7. Check where you are at any time with `git branch`: the star marks the current branch.
+
+</Step>
+
+<Step n={2} title="The clean-clone test" time="10 min" id="clean-clone">
+
+Does your project work on a computer that has never seen it? Find out by pretending to be a stranger.
+
+<Terminal lines={['cd ..', 'git clone YOUR-REPOSITORY-URL test-clone', 'cd test-clone']} />
+
+Now follow **your own README**, word by word, and nothing else. Build it, run it.
+
+Write down everything you had to do that the README did not say:
+
+- a file that exists only on your computer (a data file, a picture)?
+- a library you forgot to list?
+- a command you know by heart and never wrote down?
+
+Each of these is a bug in the project, not in the stranger. Fix them in your real project folder, then delete the test: `cd ..` and `rm -rf test-clone`.
+
+<Terminal lines={['git add -A', 'git commit -m "fix what the clean-clone test found"']} />
+
+</Step>
+
+<Step n={3} title="Messages that help" time="15 min" id="messages">
+
+Try to break your own program. Run it in each of these ways and read what it says:
+
+| Try | A good program answers |
+|---|---|
+| with no arguments at all | `Usage: ./program file.txt` and stops |
+| with a file that does not exist | `Could not open notes.txt: no such file. Check the name.` |
+| with a letter where a number is expected | `The size must be a number from 1 to 100. You typed "abc".` |
+| with an empty input | asks again, or explains |
+
+Every message needs the three parts of capsule 3: **what happened, why, what to do**. No crash, no `Segmentation fault`, no Python traceback for a mistake the user can make.
+
+If your program runs for more than a second, add feedback (capsule 2): one line that says what it is doing, and one that says it is done.
+
+<Terminal lines={['git add -A', 'git commit -m "clear usage and error messages"']} />
+
+</Step>
+
+<Step n={4} title="One automatic test" time="15 min" id="test">
+
+One command that runs your program on an input you know and checks the answer (capsule 8). One real test is enough.
+
+**A Python project.** Create `tests/test_basic.py`. Import one of your functions and check one result:
+
+```python
+from src.main import count_words        # your own function
+
+
+def test_three_words():
+    assert count_words("one two three") == 3
+```
+
+Run it with `pytest`.
+
+**A C project.** Add a target to your `Makefile` that runs the program and compares its output with a file you prepared:
+
+```makefile
+test: program
+	./program tests/input.txt > tests/output.txt
+	diff tests/output.txt tests/expected.txt && echo "PASS"
+```
+
+Run it with `make test`. (The two indented lines must start with a **tab**, not spaces.)
+
+Then add the command to your README, under a heading "How to test".
+
+<Terminal lines={['git add -A', 'git commit -m "add a first automatic test"']} />
+
+</Step>
+
+<Step n={5} title="A five-minute user test" time="15 min" id="user-test">
+
+Find a classmate. They test your program, then you test theirs (capsule 5).
+
+1. Write **three tasks** on paper. Tasks, not instructions: "Find out how many words are in `poem.txt`", not "type `./count poem.txt`".
+2. Give them your README and your program. **Say nothing.** Do not help, do not explain, do not touch the keyboard.
+3. Write down where they stop, what they try first, and what they say.
+
+Then create the file `docs/USER-TEST.md` and fill it in:
+
+```markdown
+# User test
+
+- Date: 21 December 2026
+- Tester: (first name of your classmate)
+
+## Tasks
+1. …
+2. …
+3. …
+
+## What happened
+| Task | Finished? | Where did they get stuck? |
+|---|---|---|
+| 1 | yes / no | … |
+| 2 | yes / no | … |
+| 3 | yes / no | … |
+
+## Three things I learned
+1. …
+2. …
+3. …
+
+## What I changed because of it
+…
+```
+
+Then **fix the biggest problem** you saw. Usually it is one missing sentence in the README or one unclear message.
+
+<Terminal lines={['git add -A', 'git commit -m "user test with a classmate, and the fix"']} />
+
+</Step>
+
+<Step n={6} title="The final README and the demo script" time="20 min" id="readme-demo">
+
+**README.** Open it and check every line against this list:
+
+- [ ] what the program does, in two sentences, in your own words
+- [ ] how to build or install it
+- [ ] how to run it, with one **real** example run pasted in (copy it from your terminal)
+- [ ] how to test it (step 4)
+- [ ] the task list, with honest ticks: what works, what does not
+- [ ] tools and sources, including any AI assistant and what you used it for
+
+**Demo script.** Create `docs/DEMO.md`. Five minutes, four parts (capsule 9):
+
+```markdown
+# Demo script (5 minutes)
+
+## 1 · The problem (30 seconds)
+This program … for people who …
+
+## 2 · Live demo (3 minutes)
+1. I run: `…`            → it shows …
+2. I run: `…`            → it shows …
+3. A wrong input: `…`    → it answers …
+4. One input from the audience.
+
+## 3 · What I learned (1 minute)
+- The hardest bug was …
+- If I started again, I would …
+
+## 4 · If the live demo fails
+A screenshot of a working run is in docs/demo.png.
+```
+
+Take that screenshot now, while everything works, and save it as `docs/demo.png`. It is the finished cake under the table.
+
+Then **rehearse once, aloud, with a timer.** If you are over five minutes, cut from part 2.
+
+<Terminal lines={['git add -A', 'git commit -m "final README and demo script"']} />
+
+</Step>
+
+<Step n={7} title="Merge, tag v1.0, push" time="5 min" id="release">
+
+Your branch is ready. Bring it into `main`, give the version a name, and send everything to GitHub.
+
+<Terminal lines={['git checkout main', 'git merge release', 'git tag v1.0', 'git push', 'git push --tags']} />
+
+Open your repository on GitHub. Under **Tags** (next to the branch name) you should see `v1.0`. That is the version that is graded.
+
+Found a bug after tagging? Fix it, commit, and tag again as `v1.0.1`. That is what the third number is for.
+
+</Step>
+
+## How to submit
+
+> [!note] The short version
+> There is nothing extra to submit. Before **Monday, December 28**, your project repository on Classroom 50 must contain:
+> 1. a program that builds and runs from a clean clone, with clear messages;
+> 2. at least one automatic test and the command to run it in the README;
+> 3. `docs/USER-TEST.md`, `docs/DEMO.md` and `docs/demo.png`;
+> 4. your report, `docs/REPORT.md` (two pages; the headings are already in the file);
+> 5. the tag `v1.0`.
+
+On demo day you run your program from that repository.
+
+## Before you close the laptop
+
+- [ ] `git status` says "nothing to commit"
+- [ ] `git log --oneline` shows today's commits, one per step
+- [ ] the tag `v1.0` is visible on GitHub
+- [ ] the report `docs/REPORT.md` is written
+- [ ] I rehearsed the demo once with a timer
+
+## Troubleshooting
+
+> [!note] `fatal: a branch named 'release' already exists`
+> You already made it. Switch to it with `git checkout release`.
+
+> [!note] `git merge` says CONFLICT
+> The same lines were changed on both branches. Open the file: Git marked both versions between `<<<<<<<` and `>>>>>>>`. Keep the right lines, delete the three marker lines, then `git add -A` and `git commit`.
+
+> [!note] `Makefile: *** missing separator`
+> The command lines under a target must start with a **tab**, not spaces.
+
+> [!note] `ModuleNotFoundError` in the test
+> Run `pytest` from the top folder of the project, and check the path in the `import` line. An empty file `tests/__init__.py` often helps.
+
+> [!note] I tagged the wrong commit
+> Delete the tag and make it again: `git tag -d v1.0`, `git push origin :refs/tags/v1.0`, then `git tag v1.0` and `git push --tags`.
+
+> [!note] `git push` is rejected
+> Run `git pull`, then `git push` again.

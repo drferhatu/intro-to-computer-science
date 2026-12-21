@@ -1,0 +1,344 @@
+---
+week: 14
+title: "Software Is for People, and Built by Teams"
+description: "Nine short capsules. How to make a program that people can actually use, and how real teams build software: small steps, branches, code review, automatic tests, releases and demos. Every capsule has a story from the software industry, and each one is something you can apply to your project this week."
+module: m6
+status: ready
+lab: lab-12
+reading: "Optional: Nielsen's 10 usability heuristics; GitHub Flow"
+cs50:
+  week: "9"
+  title: "Flask (optional: only if your project has a web part)"
+  notes: "https://cs50.harvard.edu/x/2026/notes/9/"
+prep:
+  - "Push everything in your project repository before class. The lab works on your repository as it is."
+  - "Think of one app or website that annoyed you this week. What exactly went wrong? Bring the example."
+objectives:
+  - "Explain what usability means and give an example of good and bad design."
+  - "Give feedback to the user: say what the program is doing and what happened."
+  - "Write an error message that says what happened, why, and what to do next."
+  - "Name three things that make a program usable by everyone."
+  - "Run a five-minute test of your program with another person."
+  - "Explain why teams build a small version first."
+  - "Describe the path of a change in a team: branch, commits, pull request, review, merge."
+  - "Explain what automatic tests and continuous integration do."
+  - "Prepare a release and a five-minute demo."
+wow:
+  title: "A radiation machine once killed patients, and its error message said only: MALFUNCTION 54."
+  text: "In the 1980s a medical machine called the Therac-25 gave several patients massive overdoses of radiation. The cause was in its software, and in its screen: when something went wrong it showed a short code that explained nothing, and the operator could press one key to continue. So operators continued. The code had been written by one person, and nobody else had reviewed it. Clear messages, code review and testing, the subjects of this page, became standard practice because of stories like this one."
+industry:
+  - { "t": "Design is a profession", "d": "Every product company employs people whose whole job is capsules 1 to 5: UX designers, user researchers, accessibility specialists. They sit next to the engineers." }
+  - { "t": "No code goes in unread", "d": "At Google, Microsoft and every serious open-source project, a change is read and approved by a second person before it is merged. Most of what engineers learn on the job, they learn in these reviews." }
+  - { "t": "You have used industry tools since week 2", "d": "The green check on your lab pushes is GitHub Actions, the same system companies use to test every change. Your labs were continuous integration." }
+  - { "t": "Demos decide", "d": "Teams get budgets, startups get money and features get shipped on the strength of a five-minute demo. Next week is practice for something you will do for the rest of your career." }
+resources:
+  - { "title": "10 Usability Heuristics (Nielsen Norman Group)", "url": "https://www.nngroup.com/articles/ten-usability-heuristics/", "note": "The checklist designers use every day." }
+  - { "title": "GitHub Flow", "url": "https://docs.github.com/en/get-started/using-github/github-flow", "note": "Branch, commit, pull request, review, merge, in five minutes." }
+  - { "title": "WebAIM contrast checker", "url": "https://webaim.org/resources/contrastchecker/", "note": "Type two colours and see if people can read them." }
+  - { "title": "The semester project", "url": "/project", "note": "Your project card, the milestones and the rubric." }
+tags: ["usability", "feedback", "error messages", "accessibility", "user testing", "MVP", "branch", "pull request", "code review", "tests", "CI", "release", "demo"]
+---
+
+{/* MDX removes two leading spaces from every line inside a prop. Code in the WebPlay boxes below is therefore indented two spaces more than it should appear. */}
+
+## How this page works
+
+For thirteen weeks the question was: *does the program work?* This week there are two new questions. **Can a person use it?** And: **how do teams build something too big for one person?**
+
+Nine capsules, in two groups:
+
+| Group | Capsules | The question |
+|---|---|---|
+| Software is for people | 1, 2, 3, 4, 5 | Can someone else use what I built? |
+| Software is built by teams | 6, 7, 8, 9 | How does real software get made and shipped? |
+
+Each capsule ends with **For your project**: one small thing to do before demo day.
+
+## Capsule 1 · A program is used by a person
+
+**The idea.** A program can be correct and still be bad. If people cannot work out how to use it, it has failed. How easy a thing is to use is called its **usability**.
+
+A good design shows you what to do. You should not need a manual.
+
+**In real life.** A door. Some doors have a flat plate: you push. Some have a handle: you pull. And some have a handle on the side you must push. You pull, nothing happens, you feel stupid. You are not stupid. The door is badly designed. Designers call these "Norman doors", after Don Norman, who wrote a famous book about them.
+
+Software is full of such doors:
+
+- a button that does not look like a button;
+- a program that waits for input and does not say what it wants;
+- a form that deletes everything you typed because one field was wrong.
+
+**From the industry.** Every product company has people whose job is exactly this: **UX designers** (UX means *user experience*). They decide what is on the screen and in which order, long before a programmer writes a line. In 2007 phones had manuals of a hundred pages. The first iPhone came with almost none, and people used it within minutes. That difference was not a faster processor. It was design.
+
+**For your project.** Run your program and type nothing useful. Does it tell you what it expects? If it only sits there with a blinking cursor, add one line: `Usage: ./program file.txt`.
+
+**In one sentence.** If people cannot use it, it does not work.
+
+## Capsule 2 · Say what is happening
+
+**The idea.** A person who clicks a button needs an answer: *did it work?* A program must always show its state: I am working, I am done, something went wrong. This is called **feedback**.
+
+**In real life.** A lift. You press the button and it lights up. Without the light you would press it five more times. The light does nothing mechanical. Its only job is to tell you: "I heard you."
+
+Press both buttons.
+
+<WebPlay html={`<p><button id="bad">Save</button> <span id="bad-text"></span></p>
+  <p><button id="good">Save</button> <span id="good-text"></span></p>`} js={`// the first button saves and says nothing
+  document.querySelector("#bad").addEventListener("click", function () {
+    // ... saving ...
+  });
+
+  // the second button tells you what is happening
+  const text = document.querySelector("#good-text");
+  document.querySelector("#good").addEventListener("click", function () {
+    text.textContent = "Saving…";
+    setTimeout(function () {
+      text.textContent = "Saved ✓";
+    }, 1200);
+  });`} />
+
+Both buttons do the same work. With the first you do not know whether anything happened, so you press again and again. With the second you know.
+
+You have met good feedback all semester. `python3 check.py` printed one line per check, green or red. A program that printed nothing and gave you a score a minute later would have driven you mad.
+
+**From the industry.** When you open YouTube or Instagram on a slow connection, grey boxes appear where the pictures will be. Engineers call them **skeleton screens**. The page is not faster. It only *feels* faster, because you can see that something is coming. Companies measure this: when a page gives no sign of life for a few seconds, a large share of people leave.
+
+**For your project.** If your program takes more than a second, print what it is doing: `Loading dictionary…`, `Done: 143 091 words`. One `printf` is enough.
+
+**In one sentence.** Always tell the user what the program is doing and what happened.
+
+## Capsule 3 · An error message is a conversation
+
+**The idea.** Things go wrong. The user typed a letter where a number was expected. The file is missing. At that moment your program speaks to a person who is already a little annoyed. A good error message answers three questions:
+
+1. **What happened?**
+2. **Why?**
+3. **What can I do now?**
+
+**In real life.** Two mechanics. The first says: "Your car is broken." The second says: "The battery is empty because the lights were on all night. I can charge it in twenty minutes." Same problem. You go back to the second one.
+
+Leave the box empty and press each button. Then type `abc`.
+
+<WebPlay html={`<p>Your age: <input id="age" size="6"></p>
+  <p><button id="bad">Check (bad message)</button> <button id="good">Check (good message)</button></p>
+  <p id="out"></p>`} css={`#out { font-weight: bold; }`} js={`const age = document.querySelector("#age");
+  const out = document.querySelector("#out");
+
+  document.querySelector("#bad").addEventListener("click", function () {
+    if (age.value === "" || isNaN(age.value)) {
+      out.textContent = "Error 54";
+    } else {
+      out.textContent = "OK";
+    }
+  });
+
+  document.querySelector("#good").addEventListener("click", function () {
+    if (age.value === "") {
+      out.textContent = "The age is empty. Please type your age as a number, for example 19.";
+    } else if (isNaN(age.value)) {
+      out.textContent = "“" + age.value + "” is not a number. Please use digits only, for example 19.";
+    } else {
+      out.textContent = "OK";
+    }
+  });`} />
+
+"Error 54" is true and useless. The good message costs the programmer two more lines.
+
+| Bad | Good |
+|---|---|
+| `Error` | `Could not open scores.csv: the file does not exist. Check the name and the folder.` |
+| `Invalid input` | `The height must be a number from 1 to 8. You typed 12.` |
+| `Segmentation fault` | `Usage: ./caesar key   (the key is missing)` |
+
+The last row is yours: in Lab 3 your `caesar` printed a usage message when the key was missing. Without that check it would have crashed. You have been writing good error messages since October.
+
+**From the industry.** For years Windows showed messages such as "An unknown error occurred (0x80070057)". People photographed them and made jokes. Today large companies employ **UX writers**, people whose job is to write the words in buttons and error messages. And the checks of your labs were written the same way: every failing check told you what was expected and what your program printed.
+
+**For your project.** Find every place where your program can fail: wrong number of arguments, a file that does not open, input that is not a number. Give each one a message with the three parts.
+
+**In one sentence.** A good error message says what happened, why, and what to do next.
+
+## Capsule 4 · Build it for everyone
+
+**The idea.** Not everybody uses a computer the way you do. Some people cannot see the screen, and a program reads it aloud to them. Some cannot use a mouse. Some cannot tell red from green. Some are simply outside in bright sunlight with a cracked phone. Making software that all of them can use is called **accessibility**.
+
+**In real life.** A ramp next to the stairs. It was built for wheelchairs. It is also used by parents with prams, travellers with suitcases and delivery workers with trolleys. Designing for people with a difficulty makes things better for everyone.
+
+Three cheap habits cover most of it. Compare the two halves:
+
+<WebPlay html={`<div class="bad">
+    <p>Pay now</p>
+    <input placeholder="Card number">
+  </div>
+
+  <div class="good">
+    <p>Pay now</p>
+    <label for="card">Card number</label>
+    <input id="card">
+  </div>`} css={`div { padding: 10px; margin-bottom: 10px; border-radius: 8px; }
+
+  .bad { background: #ffffff; }
+  .bad p { color: #c9c9c9; }
+  .bad input { border: 1px solid #eeeeee; }
+
+  .good { background: #ffffff; }
+  .good p { color: #1b1f24; }
+  .good label { display: block; font-weight: bold; }
+  .good input { border: 2px solid #1b1f24; }`} />
+
+- **Contrast.** Light grey text on white looks elegant and many people cannot read it. Use dark text on a light background, or the opposite.
+- **Labels.** The first input has only a grey hint that disappears when you start typing. The second has a real `<label>`. A screen reader says "Card number" for it, and the label stays visible.
+- **Text for pictures.** The `alt` text of week 12. And never use colour alone: do not only make a wrong field red, also write what is wrong.
+
+**From the industry.** The World Health Organization estimates that about 1.3 billion people, one in six, live with a significant disability. That is a very large number of customers. It is also law: in the European Union the Accessibility Act has applied since June 2025 to online shops, banking and transport apps, and in the United States companies are taken to court over websites that blind people cannot use. Apple and Google build a screen reader into every phone; turn on VoiceOver or TalkBack for one minute and listen to an app you like.
+
+**For your project.** A terminal program is read aloud by a screen reader line by line. So print clear words, not only symbols. `PASS` and `FAIL` are better than a green and a red dot.
+
+**In one sentence.** Good contrast, real labels and text for pictures make a program usable by everyone.
+
+## Capsule 5 · Watch one person use it
+
+**The idea.** You cannot judge your own program. You know where everything is, because you put it there. The only way to find out whether others can use it is to **watch someone try**. This is called a **usability test**.
+
+It needs no laboratory. It needs one classmate and five minutes:
+
+1. Give them a **task**, not instructions. "Encrypt the word *hello* with key 3." Not: "type `./caesar 3`".
+2. **Say nothing.** Do not help. Do not explain. This is the hard part.
+3. **Write down** where they stop, what they try, what they say.
+4. Fix the biggest problem. Test again with someone else.
+
+**In real life.** A cook who tastes the soup before it goes to the table. No recipe replaces tasting. And the cook does not explain the soup to the guest; the guest just eats.
+
+**From the industry.** The researcher Jakob Nielsen measured it: testing with only **five** people finds about 85% of the usability problems of a product. So companies do not wait for a big study. They test early, with a few people, often with a drawing on paper before any code exists. The idea even has a nickname in the industry, the **hallway test**: stop the next person who walks down the corridor and ask them to try your screen.
+
+**For your project.** This is step 4 of this week's lab. One classmate, three tasks, five minutes, three things you learned.
+
+**In one sentence.** Give someone a task, stay quiet, and watch where they get stuck.
+
+## Capsule 6 · Build small, show early
+
+**The idea.** The natural plan is: think of everything, build everything, show it at the end. It fails, for a simple reason. You find out what is wrong only at the end, when there is no time left.
+
+Teams do the opposite. They build the **smallest version that does something useful**, show it, learn, and then add the next piece. Short rounds, each ending with something that runs. The small first version is called an **MVP**, a *minimum viable product*. Working in short rounds is called **agile** development, and a round, usually one or two weeks, is a **sprint**.
+
+**In real life.** Cooking for guests. Plan A: cook for three hours by the recipe and taste only when the guests sit down. Plan B: taste after every step and correct. Everyone who cooks well uses plan B.
+
+You have already worked this way. Your project had a **minimum scope** and an **advanced scope**, and the `m3-prototype` tag in week 11 was your MVP: something small that ran.
+
+**From the industry.** In 2010 two people built an app called **Burbn**. It did everything: check in at places, make plans, earn points, share photos. Nobody understood it. They looked at what people actually used, and it was one thing: the photos. So they threw away everything else and launched an app that did only photos, with a few filters. They called it **Instagram**. It had 25 000 users on the first day. Eighteen months later it was sold for a billion dollars, with thirteen employees. The lesson of the industry: the first version should be embarrassingly small, and in front of users early.
+
+**For your project.** If your advanced scope is half finished one week before the demo, stop. A small program that works is worth much more than a large one that crashes. Finish the minimum, polish it, and say honestly what is missing.
+
+**In one sentence.** Build the smallest useful version first, show it, then grow it.
+
+## Capsule 7 · Many people, one program: branches and review
+
+**The idea.** A real program is written by many people at once: ten, a hundred, sometimes thousands. If everyone edited the same files directly, they would destroy each other's work every hour. Git, which you have used all semester, was invented for exactly this problem. Until now you used the simple part: `add`, `commit`, `push`. Teams use one more idea: the **branch**.
+
+A branch is your own copy of the project, where you can work without disturbing anyone. When your change is ready, you ask for it to be put into the main version. That request is a **pull request**. Before it is accepted, a colleague reads it. That is **code review**.
+
+**In real life.** A shared recipe book in a restaurant. You do not write into the book while the kitchen is cooking from it. You write your new recipe on a separate sheet (the **branch**), give it to the head cook (the **pull request**), she reads it and says "less salt" (the **review**), and only then is it copied into the book (the **merge**).
+
+The path of every change, in every company:
+
+| Step | What you do | Git |
+|---|---|---|
+| 1 | Make your own copy to work in | `git checkout -b fix-error-messages` |
+| 2 | Work in small steps | `git add -A` and `git commit -m "…"` |
+| 3 | Send your branch to GitHub | `git push -u origin fix-error-messages` |
+| 4 | Ask for it to be included | open a **pull request** on GitHub |
+| 5 | A colleague reads it and comments | **code review** |
+| 6 | It joins the main version | **merge** |
+
+Who is on a team? Not only programmers:
+
+| Role | What they do with your code |
+|---|---|
+| **Product manager** | decides what should be built, and in which order |
+| **Designer** (UX) | decides how it looks and how people use it |
+| **Developer** | writes it, and reviews the code of other developers |
+| **Tester** (QA) | tries to break it before the users do |
+| **Operations** (DevOps, SRE) | keeps it running, day and night |
+
+**From the industry.** At Google no change enters the code without the approval of a second engineer, and that has been the rule for more than twenty years. It is not about distrust. A second reader finds the bug that the author can no longer see, and both learn from it. In open-source projects such as Linux, Python and VS Code, anyone in the world can open a pull request, and a maintainer reviews it. Many developers get their first job because an employer could read their pull requests.
+
+**For your project.** In this week's lab you make your last changes on a branch and merge it. It is a small step, and it is how you will work from your first day in a company.
+
+**In one sentence.** Work on a branch, ask with a pull request, and let a second person read it before it is merged.
+
+## Capsule 8 · Let machines check every change
+
+**The idea.** People forget. So teams let a machine check every change, automatically. Small programs called **tests** run the real program and compare the result with what is expected. A server runs all the tests on every push. That is **continuous integration**, or **CI**. If one test fails, the change is stopped before it reaches the users.
+
+**In real life.** The checklist of a pilot. Before every flight, the same list, every item, however experienced the pilot is. Not because pilots are careless. Because one forgotten item is too expensive.
+
+You have lived inside this system for twelve weeks:
+
+| In your labs | In a company |
+|---|---|
+| `tests/` in your repository | the test suite |
+| `python3 check.py` on your laptop | running the tests before you push |
+| the green check after `git push` | continuous integration (CI) |
+| the score under Releases | the build report |
+
+The other half of the idea: a program that works only on the author's computer does not work. "It works on my machine" is the oldest joke in software, and the clean-clone test of week 9 is the cure.
+
+**From the industry.** On August 1, 2012, the trading company **Knight Capital** installed new software on its servers. One of eight servers was missed, and still ran old code that should have been deleted years before. When the market opened, that server started buying and selling shares by itself. In **45 minutes** the company lost **440 million dollars**. Within days it needed a rescue from investors, and it was later taken over by a competitor. No automatic check had compared the eight servers.
+
+A second story has a better ending. In 2017 an engineer at **GitLab** deleted the main database by mistake, at night, tired. Then the team discovered that none of their five backup methods was working. They lost six hours of data. What they did next is why the story is famous: they wrote down exactly what had happened, published it for everyone to read, blamed no one, and fixed the process. A backup that has never been tested is not a backup.
+
+**For your project.** One test is enough to start: a command that runs your program on a known input and checks the answer. Put it in the README: "to test, run `make test`" or "`pytest`".
+
+**In one sentence.** Tests and CI let a machine check every change, so that mistakes are caught before users see them.
+
+## Capsule 9 · Finish it, name it, show it
+
+**The idea.** A project is finished when **someone else** can run it and understand it. Three things turn a folder of code into a product: a **README**, a **release**, and a **demo**.
+
+**The README** is the front door. A stranger should be able to run your project in five minutes with it: what it does, how to install it, how to run it, one real example.
+
+**The release** is a version with a name. In Git you mark it with a **tag**:
+
+```bash
+git tag v1.0
+git push --tags
+```
+
+Version numbers have a meaning that the whole industry shares. In `2.4.1` the first number changes when something old stops working, the second when something new is added, the third when a bug is fixed. `v1.0` means: "this is the first version I stand behind."
+
+**The demo** is five minutes in which you show that it works. A structure that never fails:
+
+| Part | Time | You say |
+|---|---|---|
+| The problem | 30 seconds | "This program does … for people who …" |
+| Show it | 3 minutes | run it live, on a prepared example, then on one the audience chooses |
+| What I learned | 1 minute | the hardest bug, and what you would do differently |
+| Questions | 30 seconds | and "I do not know, but here is how I would find out" is a good answer |
+
+**In real life.** A cooking programme on television. The cook does not hope that the cake will rise during the show. There is a finished cake under the table. Have your finished cake: a screenshot or a short recording of the program working, in case the live run fails.
+
+**From the industry.** In October 2013 the United States government opened **HealthCare.gov**, a site where millions of people were supposed to buy health insurance. It had cost hundreds of millions of dollars. On the first day, **six** people managed to sign up. The parts had been built by different companies and were connected only at the very end, and nobody had tested the whole thing from start to finish. It is the textbook case for capsules 6 and 8: build small, integrate early, test the whole path. A small team of engineers from the industry repaired it in a few weeks, by doing exactly that.
+
+**For your project.** Demo day is **Monday, December 28**. Tag `v1.0` before you come. Rehearse the demo once, aloud, with a timer. People who rehearse once are twice as good.
+
+**In one sentence.** A README, a tagged release and a rehearsed five-minute demo turn code into a finished project.
+
+## All nine, in one table
+
+| Capsule | Remember | For your project |
+|---|---|---|
+| 1 · Usability | If people cannot use it, it does not work | Print a usage line |
+| 2 · Feedback | Say what is happening | `Loading…`, `Done` |
+| 3 · Errors | What happened, why, what now | Three-part messages |
+| 4 · Accessibility | Contrast, labels, text | Words, not only colours |
+| 5 · User test | Give a task, stay quiet, watch | One classmate, five minutes |
+| 6 · Small first | The smallest useful version | Finish the minimum scope |
+| 7 · Branch and review | Branch, pull request, review, merge | Last changes on a branch |
+| 8 · Tests and CI | Machines check every change | One test, one command |
+| 9 · Finish and show | README, tag, demo | `v1.0` and one rehearsal |
+
+## This week's lab
+
+[Lab 12: Ship It](/labs/lab-12) is the lab for your project. It is this page turned into seven steps, done on your own repository: a clean-clone test, better messages, one test, a five-minute user test with a classmate, a final README, a demo script, and the `v1.0` tag. There is no separate score: what you do here is what the project rubric rewards.
+
+Next week is **demo day**.
